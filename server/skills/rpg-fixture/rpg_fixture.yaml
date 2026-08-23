@@ -12,8 +12,8 @@
 #
 # What it does have is subtyped parameters, which is the whole point. A value
 # typed into `maker` is remembered as a person and draws a road from that
-# person's tile to this fixture — the roads fortress3 asks the player to count
-# and fortress5 asks them to get right.
+# person's tile to this fixture, so the board shows what a name is attached to
+# without anybody having to draw it.
 wantType:
   metadata:
     name: rpg_fixture
@@ -26,8 +26,7 @@ wantType:
 
       subType 付きのパラメータを持つのが要点で、maker に打ち込んだ値は
       person として覚えられ、その person のタイルからこの fixture へ
-      道が引かれる。fortress3 が数えさせ、fortress5 が取り違えさせるのは
-      その道のこと。
+      道が引かれる。
     version: '1.0'
     category: rpg
     pattern: independent
@@ -57,10 +56,10 @@ wantType:
       default: ''
     # What it is set to. A different kind of value, so that putting one in the
     # other's field is a mistake the board can show.
-    - name: level
-      description: "設定値。level として登録される"
+    - name: wish
+      description: "この設備に託された願い。wish として登録される"
       type: string
-      subType: level
+      subType: wish
       required: false
       default: ''
     # Things this fixture is about, as ids ("people::Lira"). A want seeded from
@@ -75,7 +74,7 @@ wantType:
   state:
     - { name: label, description: display name, type: string, label: current, persistent: true, initialValue: '' }
     - { name: maker, description: who signed it, type: string, label: current, persistent: true, initialValue: '' }
-    - { name: level, description: what it is set to, type: string, label: current, persistent: true, initialValue: '' }
+    - { name: wish, description: what it was asked for, type: string, label: current, persistent: true, initialValue: '' }
 
   examples:
     - title: A gate with its maker's name on it

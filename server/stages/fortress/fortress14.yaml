@@ -1,9 +1,8 @@
 id: fortress14
 title: "The Name in the Middle"
 description: |
-  The figure coming out of the smelter is worth having again. Act 1 was about
-  putting somebody else's name back on the board; this is the same move on
-  something you made an hour ago, standing in the middle of a chain you built.
+  The figure coming out of the smelter is worth having again. Every plate so far
+  was hers. This one is yours, on something you made an hour ago.
 rooms:
   - { id: smelter_gallery, label: "The Smelter Gallery" }
   - { id: casting_hall, label: "The Casting Hall",
@@ -17,7 +16,7 @@ devices:
     # as long as the smelter refers to it, which is fortress2's lesson pointed at
     # something the player produced rather than something they inherited.
     reads_thing:
-      subtype: level
+      subtype: wish
       value: "6"
       pinned: true
     need_hint: |
@@ -28,7 +27,7 @@ devices:
     label: "Mould Register"
     # Two users: the smelter that made it, and the mould built from its tile.
     reads_thing_used_by:
-      subtype: level
+      subtype: wish
       value: "6"
       min_users: 2
     need_hint: |
@@ -50,16 +49,16 @@ next_goal_rules:
       text: "Pin the smelter's output"
       hint: |
         Pin it:
-          GUI: Thing → the level 6 card → Pin
-          CLI: mywant thing label levels::6 mywant.io/canvas true
+          GUI: Thing → the wish 6 card → Pin
+          CLI: mywant thing label wishes::6 mywant.io/canvas true
         The same act as Lira, on a value you made yourself.
   - if_missing: seeded_from_middle_running
     goal:
       text: "Build the mould from that tile"
       hint: |
         Start from the pinned tile, as you did at the relay:
-          GUI: the level 6 tile → Add Want from here → rpg_fixture → deploy
-          CLI: mywant wants create -t rpg_fixture -i   (and answer level: 6)
+          GUI: the wish 6 tile → Add Want from here → rpg_fixture → deploy
+          CLI: mywant wants create -t rpg_fixture -i   (and answer wish: 6)
         A named tile standing in the middle of a chain, with roads on both sides
         of it — that is Act 1 and Act 3 on one board.
   - if_missing: reached_mould_floor
@@ -67,25 +66,35 @@ next_goal_rules:
       text: "The mould has its figure. Go through"
       hint: "rpg_control_system actor=you action=move target=mould_floor"
 next_stage: fortress15
+mywant_setup:
+  cleanup_label:
+    game: fortress14
+  wants:
+    - name: mould_note
+      type: note
+      params:
+        content: |
+          If you have come this far you can do things I could not.
+          A value you made yourself is named and pinned like any other. Pin it, and it
+          will still be standing for whoever comes after you.
+            Find it on the Thing page and pin it.
 narrations:
   - match: { actor: city, action: answered, target: seeded_from_middle }
     on_success: |
-      The tile stands in the middle of your own chain now, with a road running
-      into it and roads running out. Nobody handed you that value.
+      The tile stands in the middle of your own chain, a road running in and roads
+      running out. Nobody handed you that value.
     conversations:
       - speaker: you
         text: "This one isn't an heirloom. I made it this morning."
       - speaker: chap
         text: "It is on the board the same way hers is. The board does not care where a name came from."
     lore: |
-      The two halves of this world are one thing. A value you derive can be named
-      and pinned exactly like a value you inherit, and once it is, it can seed the
-      next want — which is how a chain stops being a chain and starts being a
-      district.
+      She cut plates for people who could not do the thing themselves.
+      This is the first one you have cut.
   - match: { action: observe }
     situation: |
-      Your chain, running, with a figure passing through the middle of it that
-      exists only while both roads stand.
+      Your chain, running, with a figure passing through the middle that exists
+      only while both roads stand.
     conversations:
       - speaker: you
         text: "If I break either road, that number is gone."
@@ -95,9 +104,8 @@ locales:
   ja:
     title: "真ん中の名前"
     description: |
-      炉から出てくる数字は、また使う価値がある。第一幕は他人の名前を
-      盤面に戻す話だった。これは同じ手を、一時間前に自分が作ったもの——
-      自分で組んだ連なりの真ん中に立っているもの——に対して打つ話だ。
+      炉から出てくる数字は、また使う価値がある。ここまでの銘板は全部彼女のものだった。
+      これはあなたのもので、一時間前に自分が作ったものに留める。
     waypoints:
       smelter_gallery: { label: "炉の回廊" }
       casting_hall: { label: "鋳造室" }
@@ -113,15 +121,15 @@ locales:
           text: "炉の出力を pin しよう"
           hint: |
             pin する:
-              GUI: Thing → level 6 のカード → Pin
-              CLI: mywant thing label levels::6 mywant.io/canvas true
+              GUI: Thing → wish 6 のカード → Pin
+              CLI: mywant thing label wishes::6 mywant.io/canvas true
             Lira にしたのと同じ手を、自分で作った値に。
       - goal:
           text: "そのタイルから鋳型を建てよう"
           hint: |
             中継のときと同じく、pin したタイルから始める:
-              GUI: level 6 のタイル → ここから want を追加 → rpg_fixture → deploy
-              CLI: mywant wants create -t rpg_fixture -i  （level に 6 と答える）
+              GUI: wish 6 のタイル → ここから want を追加 → rpg_fixture → deploy
+              CLI: mywant wants create -t rpg_fixture -i  （wish に 6 と答える）
             連なりの真ん中に名前の付いたタイルが立ち、その両側に道がある——
             それが第一幕と第三幕を一つの盤面に載せたもの。
       - goal:

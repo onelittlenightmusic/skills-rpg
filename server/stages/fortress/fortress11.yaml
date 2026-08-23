@@ -1,10 +1,8 @@
 id: fortress11
 title: "Everything Green, Nothing Moving"
 description: |
-  A head tank producing exactly what the district main needs, two metres away
-  from the district main, and both of them running. The door beyond takes its
-  power from the main and the main has nothing in it. Everything on this board
-  is working and nothing is happening.
+  A head tank two metres from the district main, both running, the main empty.
+  Everything on this board is working and nothing is happening.
 rooms:
   - { id: head_tank_floor, label: "The Head Tank Floor" }
   - { id: main_corridor, label: "The Main Corridor",
@@ -55,17 +53,23 @@ mywant_setup:
     - name: head_tank
       type: rpg_fixture
       labels: { game: fortress11, "mywant.io/canvas-x": "1", "mywant.io/canvas-y": "101" }
-      params: { label: "Head Tank", level: "5" }
+      params: { label: "Head Tank", wish: "5" }
     - name: district_main
       type: rpg_fixture
       labels: { game: fortress11, "mywant.io/canvas-x": "3", "mywant.io/canvas-y": "101" }
       params: { label: "District Main" }
+    - name: main_note
+      type: note
+      params:
+        content: |
+          Two fittings side by side are still two fittings. There is nothing above them
+          deciding what feeds what — that is the whole of what I am building, and the cost
+          of it is that somebody has to say so.
+            Take the end that offers, and drop it on the end that asks.
 narrations:
   - match: { actor: city, action: answered, target: road_meter }
     on_success: |
-      A line runs between the two tiles and the main fills. It is the same line
-      the city draws from a name to the things using it — you have been reading
-      these since the cistern.
+      A line runs between the two tiles and the main fills.
     conversations:
       - speaker: you
         text: "I kept trying to deploy something."
@@ -76,13 +80,12 @@ narrations:
       - speaker: chap
         text: "There was something to say. That these two have to do with each other."
     lore: |
-      Two wants standing beside each other are two wants standing beside each
-      other. A road is a statement — this one's output is that one's input — and
-      until somebody makes it, nothing crosses the gap, however small it is.
+      Until somebody says this one feeds that one, nothing crosses the gap,
+      however small it is.
   - match: { action: observe }
     situation: |
-      A full tank, an empty main, two metres of clean floor between them, and two
-      cards both reporting that all is well.
+      A full tank, an empty main, two metres of clean floor, two cards both
+      reporting that all is well.
     conversations:
       - speaker: you
         text: "What's between them?"
@@ -92,9 +95,7 @@ locales:
   ja:
     title: "全部緑、何も動かない"
     description: |
-      区の本管が必要とするものをちょうど作っている貯水槽が、
-      その本管から二メートルのところにあり、どちらも動いている。
-      その先の扉は本管から電気を取っていて、本管には何も入っていない。
+      貯水槽が本管から二メートルのところにあり、どちらも動いていて、本管は空だ。
       この盤面のすべてが正常に動いていて、何も起きていない。
     waypoints:
       head_tank_floor: { label: "貯水槽の床" }

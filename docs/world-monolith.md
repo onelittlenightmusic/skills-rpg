@@ -237,8 +237,8 @@ register of the 白帯 forms (駅・市・標・催・金):
 
 | Kata | Waza | What it is | Practised in |
 |---|---|---|---|
-| **留** (tome) — to fix in place | `thing` pinned | a value that stays whether or not anything uses it | fortress3, 15 |
-| **群** (mure) — the flock | a thing group with members | one name for many | fortress8 |
+| **留** (tome) — to fix in place | `thing` pinned | a value that stays whether or not anything uses it | fortress2, 14 |
+| **群** (mure) — the flock | a thing group with members | one name for many | fortress7 |
 | **種** (tane) — the seed | `want_type` joined to a pinned thing | a want born knowing its value | fortress7 |
 | **道** (michi) — the road | a connection between two wants | what one makes reaches the other | fortress12–14 |
 | **束** (taba) — the sheaf | 道 repeated across a group | one intent, every destination | fortress16 |

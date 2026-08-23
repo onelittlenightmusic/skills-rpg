@@ -1,9 +1,8 @@
 id: fortress2
 title: "The Name That Vanishes"
 description: |
-  A redaction crew is already at the gate, scraping her name back off it.
-  A name nothing refers to is not on the board. Pinning is the answer, and it is
-  not a convenience.
+  A crew is at the gate you just came through, scraping her name back off it.
+  A name nothing refers to is not on the board.
 initial_position: gate_arch
 waypoints:
   gate_arch:
@@ -22,12 +21,11 @@ devices:
     on: true
   registry_terminal:
     label: "City Registry"
-    # Pinned, not merely known. A name the crews can take away by removing what
+    # Pinned, not merely known. A name the clerks can take away by removing what
     # refers to it is a name this terminal will lose again; one the player has
     # pinned stands on its own.
     reads_thing:
       subtype: person
-      value: "Lira"
       pinned: true
 doors:
   yard_door:
@@ -65,16 +63,28 @@ next_goal_rules:
       text: "The door opened. Go through"
       hint: "rpg_control_system actor=you action=move target=pump_yard"
 cleared_when: through_the_yard_door
-next_stage: fortress3
+next_stage: fortress4
+mywant_setup:
+  cleanup_label:
+    game: fortress2
+  wants:
+    - name: yard_note
+      type: note
+      params:
+        content: |
+          They come round and take the names off again. It is on a list; the man doing it
+          is not angry with anybody.
+          Whatever name you put in, it only stays on the board while something is using
+          it. Make it stay on its own account instead.
+            Find it on the Thing page and pin it.
 narrations:
   # The erasure, as it happens. Nobody asked the game anything: a name left the
   # city and mywant said so. This is the beat the stage exists for, and it could
   # not be shown until the game could hear about it — see server/mywant_sse.go.
   - match: { actor: city, action: forgot, target: registry_terminal }
     on_success: |
-      Her tile is not on the board any more. Nothing broke and nothing finished —
-      the name is simply gone from whatever was referring to it, and a name
-      nothing refers to is not drawn.
+      Her tile is not on the board any more. Nothing broke. The name is gone
+      from the only thing that was referring to it.
     conversations:
       - speaker: you
         text: "It's been five minutes."
@@ -86,23 +96,22 @@ narrations:
   # And the answer to it. A pinned value is on the board on its own account.
   - match: { actor: city, action: answered, target: registry_terminal }
     on_success: |
-      You put her name down on the board yourself, in a place you chose, and it
-      stays there — not because the gate is using it, not because anything is.
-      Because you said so.
+      You put her name on the board yourself and it stays there. Not because
+      anything is using it. Because you said so.
     conversations:
       - speaker: chap
         text: "It is pinned. Nothing refers to her at this moment, and she is still on the board."
       - speaker: you
         text: "Then let them come."
     lore: |
-      A value is drawn when something refers to it — or when you have pinned it.
-      The first is contingent on somebody else. The second is not.
+      Drawn because something uses it, or drawn because you pinned it.
+      Only the second is yours.
   - match:
       action: observe
       requires_achievements: [through_the_yard_door]
     situation: |
-      The crew worked the gate over a second time, thoroughly, and left.
-      Her tile is still standing on the board.
+      He worked the gate over a second time and left. Her tile is still
+      standing on the board.
     conversations:
       - speaker: you
         text: "They did the same thing. It didn't work."
@@ -111,10 +120,7 @@ narrations:
       - speaker: you
         text: "So that's what they were relying on. That her name was only ever borrowed."
     lore: |
-      A value is drawn on the board when something refers to it — or when you have
-      pinned it. The first is contingent on somebody else. The second is not.
-      The Empire's whole method lived in that first clause, and the answer to it
-      is one deliberate act.
+      Their whole method lived in the first case. The answer to it is one press.
 
   - match:
       action: observe
@@ -131,9 +137,8 @@ narrations:
       requires_achievements: [saw_the_crew]
       missing_achievements: [named_again]
     situation: |
-      Where the tile stood there is board and nothing else. The gate stands open —
-      they did not close it, they do not care about the gate — and the road that
-      ran to it is gone with the name.
+      Where the tile stood there is board and nothing else. The gate is still
+      open. They do not care about the gate.
     conversations:
       - speaker: you
         text: "It's been five minutes."
@@ -144,9 +149,8 @@ narrations:
 
   - match: { action: observe }
     situation: |
-      Two clerks and a foreman, in Imperial grey, working unhurriedly at the gate
-      you came through. One of them is reading a list. They have the manner of
-      people doing a scheduled round.
+      A man at the gate you came through, with a hand scraper and a list.
+      He is not hurrying.
     conversations:
       - speaker: you
         text: "What are they doing to it?"
@@ -155,11 +159,7 @@ narrations:
       - speaker: you
         text: "This is a job. Somebody does this all week."
     lore: |
-      [The roster nailed inside the gatehouse, current]
-      NORTH QUARTER — REFERENCE MAINTENANCE
-      Gates, pumps, lifts. Clear maker fields. Report any re-entry.
-      Second shift covers the ward.
-      This is not a purge. A purge ends.
+      He has forty-one plates to do this week. This is the ninth.
 
   # The scrape itself is narrated, not simulated: an actor that is neither you
   # nor chap does not exist in the action model, and inventing one to stage a
@@ -169,9 +169,8 @@ narrations:
   # actually vanish and come back.
   - match: { action: observe, missing_achievements: [named_again] }
     on_success: |
-      The foreman reaches into the gate's mechanism, and the field you filled
-      goes blank. Nothing dramatic happens — the gate is still open, still
-      working. On the board, her tile simply is not there any more.
+      He reaches into the gate's mechanism and the field you filled goes blank.
+      On the board her tile is not there any more.
     conversations:
       - speaker: chap
         text: "Her name is no longer referred to by anything in this district."
@@ -180,27 +179,23 @@ narrations:
 
   - match: { actor: you, action: pin_thing, subtype: person, result: ok }
     on_success: |
-      You put her name down on the board yourself, in a place you chose, and it
-      stays there — not because the gate is using it, not because anything is.
-      Because you said so.
+      You put her name on the board yourself and it stays there. Not because
+      anything is using it. Because you said so.
     conversations:
       - speaker: you
         text: "She's not borrowing space from a gate any more."
       - speaker: chap
         text: "No. She is on the board on her own account."
     lore: |
-      They never destroyed her name. They made it contingent — present only while
-      something happened to refer to it — and then they went round removing the
-      references, and they are still going round.
-      A pin is the undoing of that, and it takes one press.
+      They never destroyed her name. They removed the things that referred to
+      it, and they are still going round doing that.
 
 locales:
   ja:
     title: "消える名前"
     description: |
-      削除班がもう門に取りついていて、彼女の名前を削り直している。
-      何にも参照されていない名前は盤面に無い。答えは pin で、
-      そしてそれは便利機能ではない。
+      さっき通った門に男が取りついて、彼女の名前を削り直している。
+      何にも参照されていない名前は、盤面に無い。
     waypoints:
       gate_arch: { label: "門の下" }
       pump_yard: { label: "ポンプ広場" }

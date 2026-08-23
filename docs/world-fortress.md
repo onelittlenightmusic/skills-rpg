@@ -15,8 +15,7 @@ The fortress teaches **the board**: things, and the roads between wants. Every
 stage is one operation on the want canvas, performed by the character standing on
 it, with a result the player can see without asking anyone.
 
-Fifteen stages, because someone who has never used mywant learns exactly one new
-thing at a time. The count is not padding — an earlier draft of this world fit
+Ten stages, one new thing each. The count is not padding — an earlier draft of this world fit
 the same material into eight and had to assume, at four separate points, that the
 player already knew something nobody had taught them.
 
@@ -32,45 +31,91 @@ which cleared in the state machine and walled the player in on the board.
 
 ## The Story
 
-You are out of the dungeon. The fortress city runs on the Monolith — the lights
-are on, machinery turns, and every want in the city reports healthy.
+The fortress city runs on the Monolith. The lights are on, machinery turns, and
+every want in the city reports healthy.
 
 Nothing works.
 
-The dungeon already said what the Empire does to people who challenge the
-Monolith: *the Empire erased them, but the tools remained.* The fortress is where
-the player finds out what erasing someone actually meant.
+**Lira** was your master, a Keymaker, and she died in the dungeon. What you
+carried out is her **maker's mark**.
 
-**It meant taking their name off everything they built.**
+### The standpipe on Cistern Row
 
-The Keymakers signed their work. The city's gates, its pumps, its lifts were built
-by people the Empire then unmade, which in practice meant scraping the maker's
-name off every one of them. Breaking the gates would have invited repair. Taking
-the names left them running and unaddressable: a gate whose maker has no name is a
-gate nobody can call to. The roads between the wants were cut for the same reason
-— everything still produces what it always produced, and there is nowhere for it
-to go.
+A woman called **Enna** asked Lira to make the standpipe on her street run in
+the morning as well as at night. She had three children and a shift that
+started at five.
 
-And it is not finished. **The redaction crews are still working.** A name only
-lives on this board while something refers to it, so keeping a city nameless is
-not an act but a routine: find the references, remove them, move on. The player
-will watch it done to a name they personally restored, which is how they find out
-what they are actually up against — not the ruins of an old crime, but a shift
-that comes round again.
+Lira could not do it. The water was the Monolith's, and a Keymaker who turned a
+valve she had not been told to turn stopped being a Keymaker that afternoon.
 
-A city that cannot be accused of being broken, and cannot be used.
+So she cut a plate for the standpipe: Enna's name, the hour she had asked for,
+and Lira's own mark under both. She bolted it on and went home. The water still
+came at night.
 
-**Lira** was your master, a Keymaker, and she died in the dungeon. What you carried
-out is her **maker's mark** — and because the Empire scraped her name off
-everything she built, the mark in your pocket is the last place that name still
-exists.
+Eleven years later an apprentice with an authorisation Lira never had read the
+plate, and could do it, and did.
 
-The dungeon taught that defining an intent makes repetition scale. The fortress is
-the other half: **an intent with nothing named to act on, and no road to act
-along, scales to nothing.** Tools endure and intent endures, as the Keymakers
-wrote — but a tool whose maker has no name cannot be called.
+That is the invention. Not granting — **keeping**, so the answer can come from
+somebody who has not arrived yet.
 
-`fortress15` opens the Monolith's outer shell.
+She spent the rest of her life on it: gates, pumps, lifts, sluices, every one
+named, every one able to be told a thing and hold it, every one signed. A ward
+where an ordinary person could put a wish down and find it still there in ten
+years.
+
+### The clerk with the scraper
+
+A man goes down Cistern Row with a hand scraper and a list. He takes the plate
+off the standpipe, ticks the line, and moves to the next one. He is not angry.
+He has forty-one plates to do this week and this is the ninth.
+
+Somebody above him decided the ward should not have happened. A thing with no
+name cannot be brought up in an argument, or taught, or found again.
+
+Nobody told the clerk the standpipe would stop answering when the plate came
+off. Nobody above him knew it either. They thought the names were how the ward
+was remembered. They were how it *worked* — you cannot tell a pipe anything if
+you cannot address it.
+
+By the time the street went quiet the scraping had been going on for months,
+and it looked like the ward had never been much. That is what the Empire
+believes it proved.
+
+He is still going. A name only stays on the board while something is using it,
+so somebody will scrape a plate you put back an hour ago, and tick the line,
+and move on.
+
+### What is in your pocket
+
+Every plate Lira cut has been scraped. Her mark is the last place her name
+exists. Put a name back and the thing it belongs to starts answering — which
+nobody who took the names has ever seen.
+
+Act 1 is her wishes, and Enna's, still waiting. Act 3 is yours: by the end you
+are cutting plates and bolting them where somebody after you will read them.
+
+`fortress15` lights the district building by building, and the Monolith's outer
+shell opens on that.
+
+---
+
+## What each stage is
+
+The mechanics are unchanged; this is the reading each stage carries. A **plate**
+is what Lira bolted to a fitting: a name, and what that person asked for. A
+**wish** is the second line of it. The board used to call that `level`.
+
+| | Stage | |
+|---|---|---|
+| 1 | The Maker's Mark | Her plate was scraped. Put her name back and the gate answers. |
+| 2 | The Name That Vanishes | The clerk takes it off again. Bolt it down: a wish is kept because it was wished, not because something is using it. |
+| 4 | The Name You Typed | A plate with the second line blank. You write on it, and the city keeps it without being asked. |
+| 6 | The Gate Nobody Built | Enna asked for this one and Lira never built it. You do, starting from Enna's tile. |
+| 7 | The Ward With No Address | Three households asked separately. The ledger only takes a district. |
+| 11 | Everything Green, Nothing Moving | Two fittings, no road. Somebody has to declare one. |
+| 12 | The Wrong Floor | A road can be wrong without being an error. |
+| 14 | The Name in the Middle | Every plate so far was hers. This one is yours. |
+| 15 | Rewiring the District | Three by hand, or one sentence to the district you named in 7. The shell opens. |
 
 ---
 
@@ -154,52 +199,20 @@ can scrape that gate as often as they like.
 
 ---
 
-### fortress3 — The Third Road
-
-**Learns**: reading a thing tile — it shows who uses it, and a name reaches
-further than the one thing you gave it to.
-
-The cistern is draining and nothing here was touched. The pinned tile, which had
-one road a minute ago, now has **three** — the gate, and two wants the player has
-never seen.
-
-The gate was not the only thing Lira built. Putting her name back did not open one
-door; it woke everything she ever signed, and one of them is pulling the cistern
-down.
-
-**Goal**: the cistern is draining → look at the tile: three roads → follow them → find the want draining it → stop it.
-
----
-
 ### fortress4 — The Name You Typed
 
 **Learns**: things are usually made *implicitly* — type a value into a want's
 field and it is remembered.
 
 So far naming has been a deliberate act on an heirloom. That is the rare case. A
-sluice here needs a level and the player simply types one in — and afterwards the
-value is in the catalog, with a tile, without anyone having decided to make a
-thing.
+`wish_memo` here — a blue book with one blank line — is written in, and
+afterwards the value is in the catalog, with a tile, without anyone having
+decided to make a thing.
 
 Left untaught, a player comes away believing the catalog is a manual archive they
 must curate. It is mostly a record of what they have already typed.
 
-**Goal**: set the sluice by hand → look at the board → the value you typed is standing there.
-
----
-
-### fortress5 — Kinds of Name
-
-**Learns**: a thing has a **kind** (subtype), and kinds are what wants accept.
-
-Two values, both correct, both refused by the other's fitting: a level is not a
-maker, a maker is not a level. Nothing here is about spelling — the values are
-different *kinds of thing*, and every want declares which kinds it takes.
-
-**Goal**: try the wrong value in the wrong place → read what each asks for → see the kinds on the tiles → match them.
-
-**Why before seeding**: `fortress6` shows a list narrowing itself. Without this
-stage the player sees the result and not the reason.
+**Goal**: write in the memo by hand → look at the board → the value you typed is standing there.
 
 ---
 
@@ -235,47 +248,6 @@ rather than a value.
 
 ---
 
-## Act 2 — Reading a want
-
-The player has deployed wants since `stage7` and has never once looked at one on
-the board. Act 3 is unreadable without this.
-
-### fortress8 — Green and Red
-
-**Learns**: a want tile is readable — it has a state, and the state is not the
-same as "doing something useful".
-
-A row of Lira's wants, some running, some stopped, one failed. The player learns
-to tell them apart by looking, and — more importantly — that **green does not mean
-working**. That single fact is what makes `fortress11` land.
-
-**Goal**: find the failed one among the running ones → read why → restart it.
-
----
-
-### fortress9 — What It Has Made
-
-**Learns**: a want holds results — what it has actually produced.
-
-Something is producing the wrong pressure and the only way to know is to look at
-what it has been putting out, not at whether it is running.
-
-**Goal**: read the produced values → find the one that is wrong → correct its input.
-
----
-
-### fortress10 — Mouths
-
-**Learns**: a want has **ends** — what it offers, and what it needs.
-
-The Keymakers' wants have openings on them, and until now the player has read them
-as decoration. This is the stage that says what they are: one side offers a value,
-the other asks for one, and they are the only places a road can attach.
-
-**Goal**: walk the workshop → read the offers and the needs → say, without connecting anything, which two could be joined.
-
----
-
 ## Act 3 — Roads
 
 ### fortress11 — Everything Green, Nothing Moving
@@ -305,17 +277,6 @@ Several wants offer output; the lift takes one input. Connect the wrong one and
 door behind you locks. Plausible and wrong teaches better than rejected.
 
 **Goal**: connect (plausible, wrong) → arrive on the wrong floor → read the ends again → disconnect → connect the matching pair.
-
----
-
-### fortress13 — The Value Nobody Makes
-
-**Learns**: chains. Three wants in a row, deriving something none of them holds.
-
-The assay door asks for a value that exists nowhere in the city. One want produces,
-a second transforms, a third delivers.
-
-**Goal**: connect A→B → connect B→C → the derived value reaches the door.
 
 ---
 
@@ -405,17 +366,14 @@ Every operation in Act 1 and Act 3 rests on affordances that already ship:
 |---|---|
 | fortress1, 4 | naming a value explicitly, and implicitly by typing it into a want |
 | fortress2 | pinning; the drawing rule (pinned / placed / referred to by a want) |
-| fortress3 | a thing tile draws a road to every want naming it |
-| fortress5 | subtypes: the catalog a value is filed under comes from the field it was typed into |
 | fortress6 | Add Want from a thing: filtered type list, seeded parameter |
 | fortress7 | thing groups (mywant calls them constellations), drawn as lines between members |
-| fortress8–10 | want state, produced values, expose/import ends |
-| fortress11–14 | want↔want connection, drawn as a road |
+| fortress11, 12, 14 | want↔want connection, drawn as a road |
 | fortress15 | one want addressing many named values |
 
 The scenery is wants, because everything on a mywant canvas is. `rpg_fixture`
 (`server/skills/rpg-fixture/`) is the one type they are all made of: a `maker`
-field subtyped `person`, a `level` field subtyped `level`, an `about` list of
+field subtyped `person`, a `wish` field subtyped `wish`, an `about` list of
 thing ids, and no agent at all. It does nothing on purpose — a fixture is read,
 named, grouped, connected and stopped, and every one of those is an operation on
 the want rather than something the want performs. A stage puts its fixtures on
@@ -460,7 +418,7 @@ Two things `need()` has to get right, both learned from fortress1 and 2:
 - say it as an instruction, not as the rule behind it. "Lira only stays on the
   board while something uses it" is true and useless to somebody who has never
   pinned anything. The stage may add a `need_hint:` — the concrete how-to that
-  only the stage knows ("the sluice in this gallery has a level field") — which
+  only the stage knows ("the blue memo in this room has a blank wish field") — which
   is appended to the generated statement of what.
 
 **The RPG server reads mywant and never writes on the player's behalf.** Naming
@@ -482,16 +440,16 @@ devices:
     reads_thing: { subtype: person, value: "Lira" }               # named
   ward_registry:
     reads_thing: { subtype: person, value: "Lira", pinned: true } # and pinned
-  level_register:
-    reads_thing: { subtype: level }                     # any value of that kind
+  wish_register:
+    reads_thing: { subtype: wish }                      # any value of that kind
   relay_meter:
-    reads_thing_used_by: { subtype: person, value: "Kesh", min_users: 2 }
+    reads_thing_used_by: { subtype: person, value: "Enna", min_users: 2 }
   district_ledger:
     reads_group: { name: district_a, min_members: 8 }
   row_monitor:
     reads_want: { type: rpg_fixture, state: suspended, absent: true }
   pressure_assay:
-    reads_want_state: { name: pressure_stack_b, field: level, equals: "9" }
+    reads_want_state: { name: pressure_stack_b, field: depth, equals: "9" }
   road_meter:
     reads_connection: { from: head_tank, to: district_main }
   chain_reader:
@@ -529,9 +487,9 @@ So a stage writes its rooms instead (`server/stage_rooms.go`):
 
 ```yaml
 rooms:
-  - { id: cistern_floor, label: "The Cistern Floor" }
-  - { id: cistern_stair, label: "The Stair Out",
-      door: { id: cistern_hatch, device: cistern_gauge } }
+  - { id: arch_approach, label: "The Approach" }
+  - { id: arch_under,    label: "Under the Arch",
+      door: { id: arch_gate, device: arch_reader } }
 ```
 
 and the loader derives the waypoints, the doors, the achievements

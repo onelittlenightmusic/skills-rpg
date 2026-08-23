@@ -1,0 +1,87 @@
+# A blank page for one wish — the thing Lira invented so the city could
+# remember what nobody had got to yet.
+#
+# It is a book because Lira's own notes are books, and this is the same object
+# from the other side: hers are wishes already written down, this is the one
+# still waiting for somebody to write in it. Blue so the two are told apart on
+# a board that has both.
+#
+# It does nothing, like rpg_fixture, and for the same reason — writing in it is
+# an operation on the want, not something the want performs. The one thing that
+# matters is the subType on `wish`: a value typed in there is remembered as a
+# wish, so the city holds it whether or not anybody meant to file anything. That
+# is the whole of what fortress4 teaches, and it happens in mywant rather than
+# in the game.
+wantType:
+  metadata:
+    name: wish_memo
+    title: Wish Memo
+    description: |
+      願いを一つ書き留めるための白紙。
+
+      wish に打ち込んだ値は wish として記憶され、そのタイルがこの memo へ
+      道を引く。Add Thing を押さなくても、欄に書いた時点で都市がそれを
+      持つ——Lira が「都市に記憶させる方法」と呼んでいるものの実体。
+
+      青い本として描かれる。Lira の残したメモ（note）と同じ形で、色だけが
+      違う: あちらは書かれた願い、こちらはまだ空いている頁。
+    version: '1.0'
+    category: rpg
+    pattern: independent
+    labels:
+      user-control: "true"
+      type-icon: "BookHeart"
+      # Drawn by the same book surface a note uses — a cover that swings open
+      # on its spine — and coloured, unlike a note, which takes the default.
+      form-type: button
+      form-style: book
+      type-tone-color: "#3a5a8c"
+      category-icon: "Swords"
+      category-bg-light: "linear-gradient(160deg, #bfdbfe 0%, #eff6ff 100%)"
+      category-bg-dark: "linear-gradient(160deg, #1e40af 0%, #172554 100%)"
+
+  finalResultField: wish
+
+  parameters:
+    - name: label
+      description: "この memo の呼び名（例: Wish Memo）"
+      type: string
+      required: false
+      default: ''
+    # The line that is left blank. A value here is remembered as a wish.
+    - name: wish
+      description: "書き留める願い。wish として記憶される"
+      type: string
+      subType: wish
+      required: false
+      default: ''
+
+  state:
+    - { name: label, description: display name, type: string, label: current, persistent: true, initialValue: '' }
+    - { name: wish, description: the wish written on it, type: string, label: current, persistent: true, initialValue: '' }
+    - name: characters
+      description: Character IDs currently standing on this want's tile (kept in sync by footsteps)
+      type: array
+      label: current
+      persistent: true
+
+  examples:
+    - title: A blank memo
+      description: 誰かが願いを書き込むのを待っている頁
+      want:
+        metadata:
+          name: wish-memo
+          type: wish_memo
+        spec:
+          params:
+            label: "Wish Memo"
+    - title: A wish already written down
+      description: wish に打ち込んだ値は wish として記憶され、タイルが立つ
+      want:
+        metadata:
+          name: ennas-wish
+          type: wish_memo
+        spec:
+          params:
+            label: "Wish Memo"
+            wish: "morning water on Cistern Row"

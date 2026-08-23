@@ -1,11 +1,8 @@
 id: fortress1
 title: "The Maker's Mark"
 description: |
-  Out of the dungeon at last, and above ground the city's own board is visible —
-  every want in the district, standing where it stands.
-  The north gate is Lira's work and it will not open. Not broken — scraped clean
-  of the name it answers to. The mark in your pocket is the last copy of that
-  name, and the board does not read pockets.
+  The north gate is Lira's, and it will not open. Where its plate was bolted
+  there is a scraped patch. The die in your pocket cut that plate.
 initial_position: north_gate_approach
 waypoints:
   north_gate_approach:
@@ -25,11 +22,15 @@ doors:
 devices:
   registry_terminal:
     label: "City Registry"
-    # Runs while the city knows of a person called Lira. The Empire scraped her
-    # name out of the registry, so it reads nothing and the gate has no power.
+    # Runs while the city knows of a person called Lira. The clerks took her
+    # name out of the register, so it reads nothing and the gate has no address.
     reads_thing:
       subtype: person
-      value: "Lira"
+    # Only ever the concrete how-to. What the register is short of is a name,
+    # and where names are written is not something a first-time player can be
+    # expected to guess from a card that says "add one".
+    need_hint: |
+      The register takes any name at all. Add one on the Thing page.
 items:
   lira_mark:
     held_by: you
@@ -46,12 +47,22 @@ achievement_defs:
     # Reading a want's own card on the board. Not an action on the world, so it
     # is not something chap can be asked for — it is the player looking.
     when: { actor: you, action: inspect, target: north_gate, result: ok }
+  # Reading the die. Its own narration says what the mark is for, and two more
+  # of them wait on this having happened — they were written against an id that
+  # nothing granted, so neither had ever played.
+  - id: read_the_mark
+    when: { actor: you, action: inspect, target: lira_mark, result: ok }
   # The gate opening IS the achievement, and the gate opens itself: the city
   # taking the name is what it was waiting for. Matched on the city's own event
   # rather than on chap's open, which nobody performs any more — an achievement
   # keyed to an act that no longer happens is an achievement that never fires,
   # and every goal after it waits forever.
   - id: gate_opened
+    when: { actor: city, action: answered, target: registry_terminal, result: ok }
+  # The same moment under the name the narrations use for it. Kept as its own
+  # id because what the player did and what the gate did are two facts, and the
+  # tile appearing on the board belongs to the first.
+  - id: named_lira
     when: { actor: city, action: answered, target: registry_terminal, result: ok }
   - id: passed_north_gate
     when: { actor: you, action: move, target: gate_arch, result: ok }
@@ -66,62 +77,78 @@ next_goal_rules:
     unless: gate_opened
     goal:
       text: "Read the gate's own card on the board"
-      hint: "rpg_control_system actor=you action=inspect target=north_gate — it will tell you who built it"
+      hint: "rpg_control_system actor=you action=inspect target=north_gate — it will tell you what it is missing"
+  - if_missing: read_the_mark
+    unless: gate_opened
+    goal:
+      text: "Read the die you carried out of the dungeon"
+      hint: "rpg_control_system actor=you action=inspect target=lira_mark"
   - if_missing: gate_opened
     goal:
-      text: "The city has no record of Lira. Add one"
+      text: "The register is empty. Put a name in it"
       hint: |
-        Add a person called Lira to the city — in mywant, not here:
+        Add a person to the city — any name at all; Lira's note suggests her own:
           CLI: mywant thing add people Lira
-          GUI: Thing → Add Thing → category: person → name: Lira
-        The gate answers its maker on its own; nobody has to push it.
+          GUI: Thing → Add Thing → category: person
+        The gate reads the register itself. Nobody has to push it.
   - if_missing: passed_north_gate
     goal:
-      text: "The gate answers its maker. Go through"
+      text: "The gate has a name again. Go through"
       hint: "rpg_control_system actor=you action=move target=gate_arch"
 cleared_when: passed_north_gate
 next_stage: fortress2
+mywant_setup:
+  cleanup_label:
+    game: fortress1
+  wants:
+    - name: north_gate_note
+      type: note
+      params:
+        content: |
+          I am Lira. An engineer.
+          I am building something the Empire has no word for, and if you are reading this
+          you have wandered into the middle of it. I will leave notes as I go.
+
+          This gate reads the city register and answers to whoever is in it. Nobody is in
+          it at all, which is the whole of what is wrong with it. Any name will do — put
+          mine down if you have nothing better.
+            Add a person on the Thing page. Lira, or whoever you like.
 narrations:
   # The moment the city takes the name. Nobody asked the game anything — mywant
   # said so, and the game was listening. See server/mywant_sse.go.
   - match: { actor: city, action: answered, target: registry_terminal }
     on_success: |
-      Somewhere in the gate's mechanism a field that had been blank for years is
-      not blank. And on the board, without anyone placing it, a tile is standing
-      with her name on it and one road running from it to the gate.
+      The gate opens. On the board a tile is standing with her name on it, and
+      one road running from it to the gate. Nobody placed it.
     conversations:
       - speaker: chap
-        text: "The city has taken the name. The gate has a maker again."
+        text: "The register has her. The gate has a name again."
       - speaker: you
         text: "I didn't put that tile there."
       - speaker: chap
-        text: "You did not. The gate is using the name, so the board is showing it. A value in use is drawn whether or not anyone placed it."
+        text: "You did not. The gate is using the name, so the board is showing it. A name in use is drawn whether or not anyone placed it."
     lore: |
-      A thing is a value the city has been told the name of.
-      Until it is told, the value exists only in the head of whoever knows it —
-      which is exactly where the Empire prefers names to stay.
+      A plate has two lines. Whose, and what they asked for.
 
   - match:
       action: observe
       requires_achievements: [named_lira]
       missing_achievements: [passed_north_gate]
     situation: |
-      The gate is open, and something else has happened that nobody asked for:
-      a tile is standing on the board that was not there before, with her name on
-      it, and one road running from it to the gate.
+      A tile is standing on the board that was not there before, with her name
+      on it, and one road running from it to the gate.
     conversations:
       - speaker: you
         text: "I didn't put that there."
       - speaker: chap
-        text: "You did not. The gate is using the name, so the board is showing it. A value in use is drawn whether or not anyone placed it."
+        text: "You did not. The gate is using the name, so the board is showing it. A name in use is drawn whether or not anyone placed it."
       - speaker: you
         text: "And when nothing is using it?"
       - speaker: chap
         text: "Then it is not drawn."
     lore: |
-      A name and a road. That is the whole of what was missing from this gate for
-      as long as anyone in the city can remember.
-      Nothing was repaired. Something was said.
+      That last answer is the Empire's whole method, from somebody who does not
+      know it yet.
 
   - match:
       action: observe
@@ -137,61 +164,52 @@ narrations:
 
   - match: { action: observe }
     situation: |
-      The north gate at close range. Where a maker's mark should be struck into
-      the frame there is a shallow, deliberate scar — the metal taken down a
-      millimetre and polished, so that what is missing looks like a finish rather
-      than a removal.
+      Four bolt holes in the gate frame. The metal between them has been taken
+      down a millimetre and polished, so the gap looks like a finish.
     conversations:
       - speaker: chap
-        text: "The gate is asking for a maker. There is no maker by that name anywhere in this city's records."
+        text: "The gate is waiting to be addressed. There is nobody by that name in this city's register."
       - speaker: you
-        text: "Because they took her out of them."
+        text: "Because they scraped her off it."
       - speaker: chap
         text: "That is consistent with what I can see."
     lore: |
-      [The Imperial method, as the Keymakers came to understand it]
-      They did not break what we made. Breaking invites repair.
-      They took our names off it, and left it running.
-      A gate whose maker has no name is a gate nobody can call to,
-      and a city full of them cannot be accused of being broken.
+      Take the plates off the fittings on your list. Tick each line.
+      Nobody told the clerk they would stop answering.
 
   - match: { actor: you, action: inspect, target: lira_mark, result: ok }
     situation: |
-      A maker's mark, palm-sized, worn smooth at the edges from being carried.
-      Lira struck her name into every gate, pump and lift she ever built, and
-      this is the die she struck them with.
+      A die, palm-sized, worn smooth from being carried. Lira cut a plate for
+      everything she worked on: who asked, what they asked for, this mark under
+      both.
     conversations:
       - speaker: you
         text: "She gave me this the week before they took her."
       - speaker: chap
-        text: "Then it is the last place that name exists. Everywhere else, it has been removed."
+        text: "Then it is the last place that name exists. Every plate she cut has been scraped."
     lore: |
-      Tools endure. Intent endures.
-      But a tool whose maker has no name cannot be called.
+      She could not give the woman on Cistern Row her morning water.
+      She cut her a plate. Eleven years later somebody who could, did.
 
   - match: { actor: you, action: name_thing, subtype: person, result: ok }
     on_success: |
-      You gave the city her name, and the city took it.
-      Somewhere in the gate's mechanism a field that had been blank for years is
-      not blank, and the gate — with no fanfare at all, as though this had never
-      been difficult — opens.
+      You gave the city her name. The gate opens, with no fanfare at all, as
+      though this had never been difficult.
     conversations:
       - speaker: chap
-        text: "The gate is answering. It has a maker again."
+        text: "It is answering. It has a name again."
       - speaker: you
         text: "That's all it wanted."
     lore: |
-      A thing is a value the city has been told the name of.
-      Until it is told, the value exists only in the head of whoever knows it —
-      which is exactly where the Empire prefers names to stay.
+      They took the names so the ward could not be remembered.
+      The names were also how it ran.
 
 locales:
   ja:
     title: "刻印"
     description: |
-      北門は Lira の作で、開かない。壊れてはいない——応えるべき名前を
-      削り落とされている。ポケットの中の刻印がその名前の最後の一つで、
-      盤面はポケットを読まない。
+      北門は Lira の作で、開かない。銘板が留まっていた場所が削られている。
+      ポケットの中の打ち型が、その銘板を切った。
     waypoints:
       north_gate_approach: { label: "北門の前" }
       gate_arch: { label: "門の下" }
@@ -201,16 +219,19 @@ locales:
           hint: "rpg_control_system actor=chap action=open target=north_gate ——失敗する。その失敗が要点"
       - goal:
           text: "門自身のカードを盤面で読もう"
-          hint: "rpg_control_system actor=you action=inspect target=north_gate ——誰が建てたのかが書いてある"
+          hint: "rpg_control_system actor=you action=inspect target=north_gate ——何が足りないのか書いてある"
       - goal:
-          text: "街の名簿に Lira が居ない。登録しよう"
+          text: "ダンジョンから持ち出した打ち型を読もう"
+          hint: "rpg_control_system actor=you action=inspect target=lira_mark"
+      - goal:
+          text: "名簿が空だ。名前を一つ入れよう"
           hint: |
-            Lira という person を街に追加する（ここではなく mywant で）:
+            person を一人、街に追加する。名前は何でもよい（メモでは Lira を勧めている）:
               CLI: mywant thing add people Lira
-              GUI: Thing → Add Thing → カテゴリ: person → 名前: Lira
-            門は作り手の名前に自分で応える。誰かが押す必要はない。
+              GUI: Thing → Add Thing → カテゴリ: person
+            門は自分で名簿を読む。誰かが押す必要はない。
       - goal:
-          text: "門が作り手に応えた。くぐろう"
+          text: "門に名前が戻った。くぐろう"
           hint: "rpg_control_system actor=you action=move target=gate_arch"
     narrations:
       - on_success: |
@@ -219,15 +240,14 @@ locales:
           そこから門へ道が一本伸びている。
         conversations:
           - speaker: chap
-            text: "街が名前を受け取りました。門に作り手が戻っています。"
+            text: "名簿が彼女を持ちました。門に名前が戻っています。"
           - speaker: you
             text: "あのタイル、俺が置いたんじゃない。"
           - speaker: chap
-            text: "違います。門がその名前を使っているので、盤面が映しているのです。使われている値は、誰が置いたかに関係なく描かれます。"
+            text: "違います。門がその名前を使っているので、盤面が映しているのです。使われている名前は、誰が置いたかに関係なく描かれます。"
         lore: |
-          thing とは、都市が名前を伝えられた値のことだ。
-          伝えられるまで、値はそれを知っている者の頭の中にしか無い——
-          帝国が名前に居てほしいのは、まさにその場所だ。
+          銘板には二行ある。誰が、と、何を頼んだか。
+          一行目を削れば、二行目は配管に刻まれたただの数字になる。
       - situation: |
           門が開いていて、誰も頼んでいないことがもう一つ起きている。
           さっきまで無かったタイルが盤面に立っていて、彼女の名前が載っていて、
@@ -236,15 +256,14 @@ locales:
           - speaker: you
             text: "俺が置いたんじゃない。"
           - speaker: chap
-            text: "違います。門がその名前を使っているので、盤面が映しているのです。使われている値は、誰が置いたかに関係なく描かれます。"
+            text: "違います。門がその名前を使っているので、盤面が映しているのです。使われている名前は、誰が置いたかに関係なく描かれます。"
           - speaker: you
             text: "誰も使っていないときは？"
           - speaker: chap
             text: "描かれません。"
         lore: |
-          名前が一つと、道が一本。
-          この都市の誰が覚えているより前から、この門に足りなかったのはそれだけだ。
-          何も修理されていない。何かが言われただけだ。
+          その最後の一言が、帝国のやり方の全部だ。
+          まだそれを知らない者の口から出ている。
       - conversations:
           - speaker: you
             text: "彼女の名前はここにある。ダンジョンからずっとポケットの中だ。"
@@ -253,44 +272,45 @@ locales:
           - speaker: you
             text: "なら、伝える。"
       - situation: |
-          北門を間近で見る。作り手の刻印が打たれているはずの枠に、浅く、
-          意図的な削り跡がある——金属を一ミリ落として磨いてあり、
+          北門を間近で見る。枠にはかつて銘板がボルトで留まっていた——名前と、
+          その人が門に頼んだことと、その両方の下に Lira の刻印。
+          ボルト穴が四つ残っている。その間の金属は一ミリ削られて磨いてあり、
           欠けているものが、除去ではなく仕上げに見えるようにしてある。
         conversations:
           - speaker: chap
-            text: "門は作り手を求めています。その名前の作り手は、この都市の記録のどこにもいません。"
+            text: "門は宛名を待っています。その名前の者は、この都市の名簿のどこにもいません。"
           - speaker: you
-            text: "記録から外したからだ。"
+            text: "名簿から削ったからだ。"
           - speaker: chap
             text: "私に見える範囲では、それと矛盾しません。"
         lore: |
-          【帝国のやり方、Keymakers が理解した通りに】
-          彼らは我々の作った物を壊さなかった。壊せば修理を招く。
-          名前を剥がして、動かしたまま置いた。
-          作り手の名前が無い門は、誰も呼びかけられない門であり、
-          それで埋まった都市は「壊れている」と告発できない。
+          【ある役人が言われたことと、やったこと】
+          リストの設備から銘板を外せ。一行ずつチェックを入れろ。
+          外すと設備が応えなくなるとは、誰も彼に言わなかった。
+          命じた側も知らなかった。
       - situation: |
-          手のひら大の刻印。持ち運ばれて縁が擦れ、丸くなっている。
-          Lira は自分の建てた門・ポンプ・昇降機のすべてに名前を打ち込んだ。
-          これがその打ち型だ。
+          手のひら大の打ち型。持ち運ばれて縁が擦れ、丸くなっている。
+          Lira は自分が手をかけた門・ポンプ・昇降機のすべてに銘板を切った——
+          頼んだ人の名前、その人が頼んだこと、そして両方の下にこの刻印。
+          後でそれを読む者が、ここに人が立って何かを望んだのだと分かるように。
         conversations:
           - speaker: you
             text: "連れて行かれる一週間前に、これを渡された。"
           - speaker: chap
-            text: "ではそれが、その名前の残る最後の場所です。他はすべて除去済みです。"
+            text: "ではそれが、その名前の残る最後の場所です。彼女が切った銘板は、すべて削られました。"
         lore: |
-          道具は残る。意図も残る。
-          だが、作り手の名前が無い道具は、呼びかけられない。
+          Cistern Row のあの女に、朝の水をやることは彼女にはできなかった。
+          かわりに銘板を切った。十一年後、それを読めて、できる者が、やった。
       - on_success: |
           あなたは都市に彼女の名前を伝え、都市はそれを受け取った。
           門の機構のどこかで、何年も空だった欄が空でなくなり——
           そして門は、まるで一度も難しくなどなかったかのように、何の合図もなく開く。
         conversations:
           - speaker: chap
-            text: "門が応えています。作り手が戻りました。"
+            text: "応えています。名前が戻りました。"
           - speaker: you
             text: "それだけのことだったのか。"
         lore: |
-          thing とは、都市が名前を伝えられた値のことだ。
-          伝えられるまで、値はそれを知っている者の頭の中にしか無い——
-          帝国が名前に居てほしいのは、まさにその場所だ。
+          彼らは ward を思い出せなくするために名前を奪った。
+          名前は、ward が動く仕組みでもあった。
+          削った者は誰ひとり、門が開くところを見ていない。
