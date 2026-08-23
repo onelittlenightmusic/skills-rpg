@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/onelittlenightmusic/skills-rpg/stageworld"
 	"io"
 	"io/fs"
 	"net"
@@ -96,6 +97,78 @@ func printResult(v any, status int, err error) {
 
 func client() *rpgClient {
 	return newClient(serverURL)
+}
+
+// ── stage ───────────────────────────────────────────────────────────────────
+
+var stageCmd = &cobra.Command{
+	Use:   "stage",
+	Short: "The stage files, and the board built from them",
+}
+
+var (
+	stageDir       string
+	stageWorld     string
+	stageMywantURL string
+	stageRPGWorld  string
+	stageDryRun    bool
+	stageForce     bool
+	stageNoReset   bool
+)
+
+// A stage lives in two places at once and both have to be told.
+//
+// The YAML is the description; the board is a canvas of wants built from it;
+// and the running game holds a copy of the stage it loaded, saved beside the
+// player's progress. Editing the YAML updates none of the other two. That was
+// three commands to remember in the right order, and getting it wrong looks
+// exactly like a bug — a door reading a device id that no longer exists, a card
+// naming a fitting nobody can see.
+//
+// So it is one command. Build the board, then tell the game to read the stages
+// again, unless the caller says not to.
+var stageBuildCmd = &cobra.Command{
+	Use:   "build",
+	Short: "Lay the stages out as a mywant world, and have the running game re-read them",
+	Long: `Build the board from the stage YAMLs and reset the matching world on a
+running rpg-server, so the game and the board agree again.
+
+The reset discards progress in that world, which is the point: a stage whose
+rooms or devices changed cannot be resumed halfway. Pass --no-reset to build the
+board only.`,
+	Run: func(cmd *cobra.Command, args []string) {
+		world := stageRPGWorld
+		if world == "" {
+			world = filepath.Base(strings.TrimRight(stageDir, "/"))
+		}
+
+		wrote := stageworld.Run(stageworld.Options{
+			StagesDir: stageDir,
+			WorldName: stageWorld,
+			MywantURL: stageMywantURL,
+			RPGWorld:  stageRPGWorld,
+			DryRun:    stageDryRun,
+			Force:     stageForce,
+		})
+
+		// Nothing was written, so nothing has changed for the game to re-read,
+		// and a reset would throw away progress for no reason.
+		if stageDryRun || stageNoReset || !wrote {
+			return
+		}
+		// Best effort, and said out loud either way: the board is built by then,
+		// and a game that is not running is a perfectly ordinary reason for this
+		// half to be skipped.
+		_, status, err := client().send("POST", "/api/v1/worlds/reset", map[string]string{"world": world})
+		switch {
+		case err != nil:
+			fmt.Printf("board built; rpg-server not reachable (%v) — reset %q yourself when it is up\n", err, world)
+		case status >= 300:
+			fmt.Printf("board built; reset %q refused (HTTP %d)\n", world, status)
+		default:
+			fmt.Printf("board built, and world %q reset to the new stages\n", world)
+		}
+	},
 }
 
 var rootCmd = &cobra.Command{
@@ -650,7 +723,15 @@ func urlEscape(s string) string {
 }
 
 func main() {
-	rootCmd.AddCommand(startCmd, goalCmd, observeCmd, controlCmd, savesCmd, saveCmd, loadCmd, rmCmd, debugCmd, serverCmd, serveCmd, installCmd, uninstallCmd, mcpCmd)
+	rootCmd.AddCommand(startCmd, goalCmd, observeCmd, controlCmd, savesCmd, saveCmd, loadCmd, rmCmd, debugCmd, serverCmd, serveCmd, installCmd, uninstallCmd, mcpCmd, stageCmd)
+	stageCmd.AddCommand(stageBuildCmd)
+	stageBuildCmd.Flags().StringVar(&stageDir, "stages-dir", "server/stages", "directory holding the stage YAMLs")
+	stageBuildCmd.Flags().StringVar(&stageWorld, "world", "skills-rpg", "mywant world to write the board into")
+	stageBuildCmd.Flags().StringVar(&stageMywantURL, "mywant-url", "", "mywant server base URL (default $MYWANT_URL or localhost:8080)")
+	stageBuildCmd.Flags().StringVar(&stageRPGWorld, "rpg-world", "", "skills-rpg world these stages are (default: the stages dir's basename)")
+	stageBuildCmd.Flags().BoolVar(&stageDryRun, "dry-run", false, "print the wants that would be written and stop")
+	stageBuildCmd.Flags().BoolVar(&stageForce, "force", false, "write the board even when the one there was built from this source or later")
+	stageBuildCmd.Flags().BoolVar(&stageNoReset, "no-reset", false, "build the board but leave the running game on its saved stages")
 	serverCmd.AddCommand(serverStartCmd, serverStopCmd, serverStatusCmd)
 	debugCmd.AddCommand(debugJumpCmd)
 	installCmd.AddCommand(installMyWantCmd, installClaudeCmd, installGeminiCmd, installCodexCmd)

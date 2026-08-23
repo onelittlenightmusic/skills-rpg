@@ -59,17 +59,22 @@ smoke:
 # Add DRY_RUN=1 to see the wants without touching anything.
 MYWANT_URL ?= http://localhost:8080
 DRY_RUN ?=
-world-args = -mywant-url $(MYWANT_URL) $(if $(DRY_RUN),-dry-run,)
+FORCE ?=
+# One command does both halves. A stage edited in YAML is not live until the
+# board is rebuilt AND the running game is told to re-read it; `stage build`
+# knows that, and knows when neither is needed because the board on the canvas
+# was already built from this source.
+world-args = --mywant-url $(MYWANT_URL) $(if $(DRY_RUN),--dry-run,) $(if $(FORCE),--force,)
 
 .PHONY: worlds world-dungeon world-fortress
 
 worlds: world-dungeon world-fortress
 
-world-dungeon:
-	go run ./cmd/stage-to-world -stages-dir server/stages -world skills-rpg $(world-args)
+world-dungeon: cli-build
+	$(BIN_DIR)/mywant-rpg stage build --stages-dir server/stages --world skills-rpg $(world-args)
 
-world-fortress:
-	go run ./cmd/stage-to-world -stages-dir server/stages/fortress -world skills-rpg-fortress $(world-args)
+world-fortress: cli-build
+	$(BIN_DIR)/mywant-rpg stage build --stages-dir server/stages/fortress --world skills-rpg-fortress $(world-args)
 
 install-skills:
 	@mkdir -p $(SKILL_DST)

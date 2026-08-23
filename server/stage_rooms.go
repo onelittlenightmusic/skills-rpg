@@ -15,9 +15,9 @@ import "fmt"
 // So a stage may instead write its rooms in order:
 //
 //	rooms:
-//	  - { id: cistern_floor, label: "The Cistern Floor" }
-//	  - { id: cistern_stair, label: "The Stair Out",
-//	      door: { id: cistern_hatch, device: cistern_gauge } }
+//	  - { id: arch_approach, label: "The Approach" }
+//	  - { id: arch_under,    label: "Under the Arch",
+//	      door: { id: arch_gate, device: arch_reader } }
 //
 // and this derives the rest. What it derives is exactly what was being typed:
 // nothing here is a new rule, and a stage that wants a shape this cannot
