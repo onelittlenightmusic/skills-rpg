@@ -74,6 +74,11 @@ def plain(text) -> str:
 STATE_TTL_SECONDS = 1.5
 _snapshot = {"at": 0.0, "data": None}
 
+# Which readers were already running last time we looked, so coming alive can be
+# told from having been alive. Per process, which is per board: a restart is
+# allowed to say it again.
+_was_on = {}
+
 
 def read_state(force: bool = False):
     """The whole game state. Raises if rpg-server cannot be reached.
@@ -187,7 +192,16 @@ def observe(arg: dict) -> dict:
         }
 
     fresh_intent = desired != attempted
-    error = "" if fresh_intent else last_error
+
+    # An error is carried forward so that a refused instruction is not retried
+    # until the player asks again — which is only meaningful for an instruction.
+    # An observation error describes a moment, and the observation just made is
+    # the answer to whether that moment is still the case; carrying it forward
+    # made it permanent instead. A reader has no intent at all, so `desired` and
+    # `attempted` are both "" for its whole life and nothing would ever count as
+    # fresh: one poll that landed while rpg-server was between worlds left every
+    # reader on the board saying "unknown device" until the want was deleted.
+    error = "" if (fresh_intent or desired not in ("on", "off")) else last_error
 
     act = (
         desired in ("on", "off")
@@ -218,11 +232,24 @@ def observe(arg: dict) -> dict:
     else:
         summary = f'{view["label"]} is {"on" if view["on"] else "off"}'
 
+    # A word over the tile at the moment it comes alive.
+    #
+    # The card has said `on` all along, but only to somebody already looking at
+    # it — and what turns a reader on happens somewhere else entirely, at the
+    # Thing page or another want's field. So it speaks once, on the change, and
+    # goes quiet: the canvas shows `say` when it changes and blanking it is how
+    # the same sentence becomes sayable again.
+    say = ""
+    if view["on"] and not _was_on.get(device_id):
+        say = "%s. The door is open." % (view["label"] or device_id)
+    _was_on[device_id] = view["on"]
+
     return {
         **view,
         "attempted": desired,
         "error": plain(error),
         "summary": summary,
+        "say": say,
     }
 
 
