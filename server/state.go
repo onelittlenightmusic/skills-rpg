@@ -191,6 +191,12 @@ type Device struct {
 	// statement of what is outstanding. The condition knows the city is missing
 	// a level; only the stage knows there is a sluice over there to type it into.
 	NeedHint string `yaml:"need_hint,omitempty" json:"need_hint,omitempty"`
+
+	// last is the answer the reconcile pass got from the city, and what every
+	// reader of this device is served. Unexported so neither the save file nor
+	// the API carries it: it is a reading, not state, and a stale one loaded
+	// from disk would be worse than no reading at all. See device_cond.go.
+	last reading
 }
 
 type Item struct {

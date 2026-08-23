@@ -447,56 +447,117 @@ func (d *Device) cond() deviceCond {
 	return nil
 }
 
-// IsOn reports whether the device is running: a reader answers from the city,
-// everything else keeps the switch chap flips.
-func (d *Device) IsOn() bool {
-	if d == nil {
-		return false
-	}
-	if c := d.cond(); c != nil {
-		return c.satisfied()
-	}
-	return d.On
+// reading is the last answer a reader gave, kept so that everything else can
+// have it without asking the city again.
+//
+// Asking is not cheap and, more to the point, it is not needed. The whole board
+// is polled by thirty-odd want cards a second or so apart, and every one of
+// those reads used to evaluate every activator afresh: the game asked mywant
+// the same questions over and over between two facts that had not moved. The
+// answer only changes when the city changes, the city says so on its event
+// stream, and reconcileBoardDoors is already listening — so that pass takes the
+// reading and everyone else reads what it took. The 5s backstop sweep bounds
+// how stale this can be when mywant announces nothing.
+type reading struct {
+	taken  bool
+	on     bool
+	checks []Check
+	need   string
 }
+
+// evaluate asks the city, and is the only thing that does. Called by the
+// reconcile pass; everything else wants IsOn/Checks/Need.
+func (d *Device) evaluate() reading {
+	if d == nil {
+		return reading{taken: true}
+	}
+	c := d.cond()
+	if c == nil {
+		// Not a reader: the switch chap flips is the whole answer, and there is
+		// nothing to ask the city about.
+		return reading{taken: true, on: d.On}
+	}
+	r := reading{taken: true, on: c.satisfied(), checks: c.checks()}
+	if need := c.need(); need != "" {
+		r.need = need
+		if d.NeedHint != "" {
+			r.need = need + " " + d.NeedHint
+		}
+	}
+	return r
+}
+
+// take records a fresh reading. Called with the server's lock held.
+func (d *Device) take() reading {
+	if d == nil {
+		return reading{taken: true}
+	}
+	d.last = d.evaluate()
+	return d.last
+}
+
+// current is the reading to answer from: the last one taken, or a fresh one if
+// nothing has taken one yet. The fallback covers the window before the first
+// pass and costs one evaluation, once.
+func (d *Device) current() reading {
+	if d == nil {
+		return reading{taken: true}
+	}
+	if !d.last.taken {
+		return d.take()
+	}
+	return d.last
+}
+
+// IsOn reports whether the device is running: a reader answers from the city as
+// of the last look, everything else keeps the switch chap flips.
+func (d *Device) IsOn() bool { return d.current().on }
 
 // Need is the one job outstanding, in the imperative, or "" when there is none.
 // The stage's own NeedHint follows it, for the concrete how-to that only the
 // stage knows.
-func (d *Device) Need() string {
-	c := d.cond()
-	if c == nil {
-		return ""
-	}
-	need := c.need()
-	if need == "" {
-		return ""
-	}
-	if d.NeedHint != "" {
-		return need + " " + d.NeedHint
-	}
-	return need
-}
+func (d *Device) Need() string { return d.current().need }
 
 // Checks lists the parts of the condition, each answered on its own.
-func (d *Device) Checks() []Check {
-	if c := d.cond(); c != nil {
-		return c.checks()
-	}
-	return nil
-}
+func (d *Device) Checks() []Check { return d.current().checks }
 
 // MarshalJSON reports the device as it actually stands — clients read `on` out
 // of the state, and a reader's answer has to be what they get — together with
 // what it is waiting for, so a card can say so without knowing the kinds.
 func (d Device) MarshalJSON() ([]byte, error) {
 	type plain Device
+	r := d.current()
 	out := struct {
 		plain
 		On     bool    `json:"on"`
 		Checks []Check `json:"checks,omitempty"`
 		Need   string  `json:"need,omitempty"`
-	}{plain: plain(d), On: d.IsOn(), Checks: d.Checks(), Need: d.Need()}
+	}{plain: plain(d), On: r.on, Checks: r.checks, Need: r.need}
 	return json.Marshal(out)
+}
+
+// UnmarshalJSON takes the reading back out of the JSON that MarshalJSON put
+// there.
+//
+// Not for the save file's sake — a stale reading off disk would be no use, and
+// the seed pass replaces it on load anyway. It is for the copy the API makes of
+// the game state before serving it, which goes out through JSON and back: a
+// device arriving without its reading would have to ask the city again to be
+// serialised, which is the round trip this whole arrangement exists to stop,
+// reintroduced by the clone.
+func (d *Device) UnmarshalJSON(b []byte) error {
+	type plain Device
+	in := struct {
+		*plain
+		On     bool    `json:"on"`
+		Checks []Check `json:"checks,omitempty"`
+		Need   string  `json:"need,omitempty"`
+	}{plain: (*plain)(d)}
+	if err := json.Unmarshal(b, &in); err != nil {
+		return err
+	}
+	d.last = reading{taken: true, on: in.On, checks: in.Checks, need: in.Need}
+	return nil
 }
 
 // Subject is what a change to this device is about, for the narration that

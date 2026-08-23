@@ -158,7 +158,10 @@ func (s *Server) reconcileBoardDoors() {
 			if dev.cond() == nil {
 				continue
 			}
-			on := dev.IsOn()
+			// This pass is the one place the city is actually asked. What it
+			// gets is kept on the device, and every card, door and handler
+			// afterwards answers from that rather than asking again.
+			on := dev.take().on
 			// Keyed by stage as well as by device: both fortress stages have a
 			// device called registry_terminal, and one map entry for the two of
 			// them meant the first stage's change ate the second's — the yard
@@ -229,7 +232,7 @@ func (s *Server) seedDoorSatisfiedLocked() {
 			if dev.cond() == nil {
 				continue
 			}
-			on := dev.IsOn()
+			on := dev.take().on
 			s.doorSatisfied[stage.ID+"/"+id] = on
 			for _, d := range stage.Doors {
 				if d.RequiresDevice == id {

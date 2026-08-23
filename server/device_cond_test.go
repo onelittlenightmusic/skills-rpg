@@ -100,10 +100,15 @@ func TestPinIsAskedForInOrder(t *testing.T) {
 	withBoard(t, b)
 	dev := &Device{Reads: &ThingCond{Subtype: "person", Value: "Lira", Pinned: true}}
 
+	dev.take()
 	if strings.Contains(dev.Need(), "Pin") {
 		t.Errorf("asked for a pin before anything was named: %q", dev.Need())
 	}
+	// take() again after moving the board, because a device answers from its
+	// last reading and not from the city. Taking a new one is the reconcile
+	// pass's job, and mywant saying something changed is what starts it.
 	b.named[fbKey("person", "Lira")] = true
+	dev.take()
 	if !strings.Contains(dev.Need(), "Pin") {
 		t.Errorf("named but not pinned, and the pin was not asked for: %q", dev.Need())
 	}

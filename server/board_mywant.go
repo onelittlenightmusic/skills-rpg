@@ -31,30 +31,71 @@ type cachedFetch struct {
 	body []byte
 	err  error
 	at   time.Time
+	// What the body decoded to, kept beside it. Snapshotting the bytes alone
+	// left the expensive half to be repeated: one serialisation of the game
+	// state evaluates every activator two or three times over, and the ones
+	// reading wants were each parsing the same half-megabyte of JSON again.
+	// That, and not the round trips, was where the server's CPU went.
+	decoded any
 }
 
 // How long a fetched endpoint stands in for the live one. Long enough to cover
 // one sweep of the activators, short enough that the next sweep is fresh.
 const boardSnapshotTTL = 750 * time.Millisecond
 
-// fetch is every read of mywant this file makes, snapshotted.
-func (b *mywantBoard) fetch(path string) ([]byte, error) {
+// fetch is every read of mywant this file makes, snapshotted. It hands back the
+// snapshot rather than its bytes so a caller can memoise what it decoded from
+// them alongside it — see fetchDecoded.
+func (b *mywantBoard) fetch(path string) cachedFetch {
 	b.mu.Lock()
 	if c, ok := b.cache[path]; ok && time.Since(c.at) < boardSnapshotTTL {
 		b.mu.Unlock()
-		return c.body, c.err
+		return c
 	}
 	b.mu.Unlock()
 
 	body, err := mywantGet(b.url, path)
 
+	c := cachedFetch{body: body, err: err, at: time.Now()}
 	b.mu.Lock()
 	if b.cache == nil {
 		b.cache = map[string]cachedFetch{}
 	}
-	b.cache[path] = cachedFetch{body: body, err: err, at: time.Now()}
+	b.cache[path] = c
 	b.mu.Unlock()
-	return body, err
+	return c
+}
+
+// fetchDecoded reads one endpoint and decodes it at most once per window,
+// whoever asks and however often. The decode is stamped with the snapshot it
+// came from, so a refresh landing mid-flight is never credited with an older
+// reading — the worst case is that the value is decoded twice and the newer
+// one kept.
+func fetchDecoded[T any](b *mywantBoard, path string, decode func([]byte) T) T {
+	c := b.fetch(path)
+	if c.err != nil {
+		var zero T
+		return zero
+	}
+
+	b.mu.Lock()
+	if cur, ok := b.cache[path]; ok && cur.at.Equal(c.at) {
+		if v, hit := cur.decoded.(T); hit {
+			b.mu.Unlock()
+			return v
+		}
+	}
+	b.mu.Unlock()
+
+	v := decode(c.body)
+
+	b.mu.Lock()
+	if cur, ok := b.cache[path]; ok && cur.at.Equal(c.at) {
+		cur.decoded = v
+		b.cache[path] = cur
+	}
+	b.mu.Unlock()
+	return v
 }
 
 // The label mywant uses for the user's own decision that a value stands on the
@@ -62,6 +103,21 @@ func (b *mywantBoard) fetch(path string) ([]byte, error) {
 // applies; "false" means it was taken off by hand. See the GUI's thingTileStore,
 // which is the other reader of this label.
 const thingPinLabel = "mywant.io/canvas"
+
+// Named, rather than declared inline where they are read, because fetchDecoded
+// memoises by type: an anonymous struct would decode afresh on every call.
+type mywantUsage struct {
+	Catalog string   `json:"catalog"`
+	Subtype string   `json:"subtype"`
+	Value   string   `json:"value"`
+	WantIDs []string `json:"wantIDs"`
+}
+
+type mywantGroup struct {
+	ID      string   `json:"id"`
+	Name    string   `json:"name"`
+	Members []string `json:"members"`
+}
 
 type mywantThing struct {
 	ID      string            `json:"id"`
@@ -72,17 +128,15 @@ type mywantThing struct {
 }
 
 func (b *mywantBoard) things() []mywantThing {
-	body, err := b.fetch("/api/v1/things")
-	if err != nil {
-		return nil
-	}
-	var out struct {
-		Things []mywantThing `json:"things"`
-	}
-	if json.Unmarshal(body, &out) != nil {
-		return nil
-	}
-	return out.Things
+	return fetchDecoded(b, "/api/v1/things", func(body []byte) []mywantThing {
+		var out struct {
+			Things []mywantThing `json:"things"`
+		}
+		if json.Unmarshal(body, &out) != nil {
+			return nil
+		}
+		return out.Things
+	})
 }
 
 // find returns the thing matching this subtype and value, if the city holds one.
@@ -148,22 +202,16 @@ func (b *mywantBoard) Pinned(subtype, value string) bool {
 // roads from that same relation, so the number the player sees and the number a
 // door waits for have to come from one place.
 func (b *mywantBoard) UsedBy(subtype, value string) int {
-	body, err := b.fetch("/api/v1/memo/usage")
-	if err != nil {
-		return 0
-	}
-	var out struct {
-		Usage []struct {
-			Catalog string   `json:"catalog"`
-			Subtype string   `json:"subtype"`
-			Value   string   `json:"value"`
-			WantIDs []string `json:"wantIDs"`
-		} `json:"usage"`
-	}
-	if json.Unmarshal(body, &out) != nil {
-		return 0
-	}
-	for _, u := range out.Usage {
+	usage := fetchDecoded(b, "/api/v1/memo/usage", func(body []byte) []mywantUsage {
+		var out struct {
+			Usage []mywantUsage `json:"usage"`
+		}
+		if json.Unmarshal(body, &out) != nil {
+			return nil
+		}
+		return out.Usage
+	})
+	for _, u := range usage {
 		if !strings.EqualFold(u.Value, value) {
 			continue
 		}
@@ -181,21 +229,16 @@ func (b *mywantBoard) UsedBy(subtype, value string) int {
 // is a name and a member list, which is exactly the shape fortress7 needs — the
 // ward ledger will not take eight buildings, it takes one district.
 func (b *mywantBoard) GroupMembers(name string) int {
-	body, err := b.fetch("/api/v1/groups")
-	if err != nil {
-		return 0
-	}
-	var out struct {
-		Groups []struct {
-			ID      string   `json:"id"`
-			Name    string   `json:"name"`
-			Members []string `json:"members"`
-		} `json:"groups"`
-	}
-	if json.Unmarshal(body, &out) != nil {
-		return 0
-	}
-	for _, g := range out.Groups {
+	groups := fetchDecoded(b, "/api/v1/groups", func(body []byte) []mywantGroup {
+		var out struct {
+			Groups []mywantGroup `json:"groups"`
+		}
+		if json.Unmarshal(body, &out) != nil {
+			return nil
+		}
+		return out.Groups
+	})
+	for _, g := range groups {
 		if strings.EqualFold(g.Name, name) || strings.EqualFold(g.ID, name) {
 			return len(g.Members)
 		}
@@ -218,17 +261,15 @@ type mywantWant struct {
 }
 
 func (b *mywantBoard) wants() []mywantWant {
-	body, err := b.fetch("/api/v1/wants")
-	if err != nil {
-		return nil
-	}
-	var out struct {
-		Wants []mywantWant `json:"wants"`
-	}
-	if json.Unmarshal(body, &out) != nil {
-		return nil
-	}
-	return out.Wants
+	return fetchDecoded(b, "/api/v1/wants", func(body []byte) []mywantWant {
+		var out struct {
+			Wants []mywantWant `json:"wants"`
+		}
+		if json.Unmarshal(body, &out) != nil {
+			return nil
+		}
+		return out.Wants
+	})
 }
 
 // CountWants counts wants by type, name and state. Empty fields match anything,
@@ -294,17 +335,15 @@ func (b *mywantBoard) Connected(from, to, field string) bool {
 
 // relations is every road on the board, as mywant reports them.
 func (b *mywantBoard) relations() []mywantRelation {
-	body, err := b.fetch("/api/v1/relations")
-	if err != nil {
-		return nil
-	}
-	var out struct {
-		Relations []mywantRelation `json:"relations"`
-	}
-	if json.Unmarshal(body, &out) != nil {
-		return nil
-	}
-	return out.Relations
+	return fetchDecoded(b, "/api/v1/relations", func(body []byte) []mywantRelation {
+		var out struct {
+			Relations []mywantRelation `json:"relations"`
+		}
+		if json.Unmarshal(body, &out) != nil {
+			return nil
+		}
+		return out.Relations
+	})
 }
 
 type mywantRelation struct {

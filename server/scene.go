@@ -109,7 +109,10 @@ func (s *Server) BuildScene() Scene {
 		devices = append(devices, SceneDevice{
 			ID:    id,
 			Label: dlabel,
-			On:    d.On,
+			// IsOn, not the raw switch. A reader ignores that field and answers
+			// from the city, so the scene was showing every reader in the
+			// fortress dark while the door beside it stood open.
+			On: d.IsOn(),
 		})
 	}
 
