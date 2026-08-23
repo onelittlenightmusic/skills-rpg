@@ -62,6 +62,12 @@ wantType:
     - { name: requires_device,   description: device that must be running, type: string, label: current, persistent: true, initialValue: "", fetchFrom: mrs_raw_output, onFetchData: "requires_device" }
     - { name: device_on,         description: whether that device is running, type: bool, label: current, persistent: true, initialValue: false, fetchFrom: mrs_raw_output, onFetchData: "device_on" }
     - { name: device_label,      description: that device's label, type: string, label: current, persistent: true, initialValue: "", fetchFrom: mrs_raw_output, onFetchData: "device_label" }
+    # The reader's own answer, carried here so the door can say what to do
+    # instead of only naming the reader it is waiting for. The same fields the
+    # reader's card renders, read from the same place, so they cannot disagree.
+    - { name: device_need,       description: what the player has to do for this door to open, type: string, label: current, persistent: true, initialValue: "", fetchFrom: mrs_raw_output, onFetchData: "device_need" }
+    - { name: device_need_hint,  description: this stage's concrete how-to, already included in device_need, type: string, label: current, persistent: true, initialValue: "", fetchFrom: mrs_raw_output, onFetchData: "device_need_hint" }
+    - { name: device_checks,     description: "{label, ok} for each part of the reader's condition", type: array, label: current, persistent: true, initialValue: [], fetchFrom: mrs_raw_output, onFetchData: "device_checks" }
     - { name: blocked_by_device, description: device that must be stopped, type: string, label: current, persistent: true, initialValue: "", fetchFrom: mrs_raw_output, onFetchData: "blocked_by_device" }
     - { name: blocker_on,        description: whether that blocker is running, type: bool, label: current, persistent: true, initialValue: false, fetchFrom: mrs_raw_output, onFetchData: "blocker_on" }
     - { name: blocker_label,     description: that blocker's label, type: string, label: current, persistent: true, initialValue: "", fetchFrom: mrs_raw_output, onFetchData: "blocker_label" }

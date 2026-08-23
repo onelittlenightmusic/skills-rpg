@@ -98,13 +98,33 @@ def observe(arg: dict) -> dict:
 
     # Why it will not open yet, in the order the game itself checks. The card
     # shows the first unmet condition, which is the one worth acting on.
-    device_on = bool(devices.get(requires, {}).get("on")) if requires else False
+    device = devices.get(requires, {}) if requires else {}
+    device_on = bool(device.get("on"))
     blocker_on = bool(devices.get(blocked_by, {}).get("on")) if blocked_by else False
+
+    # What the reader is still waiting for, in the imperative. The rpg-server
+    # works this out beside the condition itself and rpg-device relays it onto
+    # the reader's card; the door relays the same sentence rather than composing
+    # a second one, so the two cards cannot drift apart.
+    device_label = device.get("label", "") or requires
+    need = str(device.get("need") or "").strip()
+
+    # `need` is the generated imperative with the stage's how-to appended. The
+    # summary is a headline — one line, on the tile — so it takes the imperative
+    # alone and leaves the paragraph to the card, which has room for it.
+    hint = str(device.get("need_hint") or "").strip()
+    headline = need[: -len(hint)].strip() if hint and need.endswith(hint) else need
 
     if is_open:
         summary = f"{door_id} is open"
     elif requires and not device_on:
-        summary = f"{door_id} needs {requires} running"
+        # "yard_door needs registry_terminal running" names the machinery and
+        # not one thing the player can do about it — no help at the one moment
+        # they are standing at the door wondering what to do. Where the reader
+        # knows the outstanding job, the door says that instead. Readers that
+        # are simply switched by chap have no such job and keep the old
+        # sentence, with the label its own card is titled by rather than an id.
+        summary = headline or f"{door_id} needs {device_label} running"
     elif blocked_by and blocker_on:
         summary = f"{door_id} is blocked by {blocked_by}"
     elif locked:
@@ -119,7 +139,12 @@ def observe(arg: dict) -> dict:
         "key_held_by_chap": items.get(key, {}).get("held_by") == "chap" if key else False,
         "requires_device": requires,
         "device_on": device_on,
-        "device_label": devices.get(requires, {}).get("label", "") if requires else "",
+        "device_label": device.get("label", "") if requires else "",
+        # The reader's own answer, carried so the door's card can show the tick
+        # list beside the sentence without asking the reader for it.
+        "device_need": need,
+        "device_need_hint": hint,
+        "device_checks": device.get("checks") or [],
         "blocked_by_device": blocked_by,
         "blocker_on": blocker_on,
         "blocker_label": devices.get(blocked_by, {}).get("label", "") if blocked_by else "",
