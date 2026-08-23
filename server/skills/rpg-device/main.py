@@ -53,6 +53,20 @@ def clean(val) -> str:
     return "" if (v.startswith("%{") and v.endswith("}")) else v
 
 
+def plain(text) -> str:
+    """Text that survives being pasted into the want's argument template.
+
+    The next poll's argument is built by substituting what we return here into
+    "last_error":"%{error}" with no escaping, so one double quote makes JSON the
+    skill cannot parse — and an unparseable argument makes it answer with
+    nothing, which leaves the quote in place to break the poll after that. An
+    error that says its own device id in quotes would therefore outlive its
+    cause for good; the only way out was to delete the want. Straight quotes,
+    backslashes and newlines go before any of that can start.
+    """
+    return str(text).replace('"', "'").replace("\\", "/").replace("\n", " ").strip()
+
+
 # One snapshot serves every device. Under `serve` mode this process answers all
 # the generators and alarms of a world, and they were each issuing the same
 # argument-independent GET. The TTL sits just under the poll interval so a
@@ -163,12 +177,12 @@ def observe(arg: dict) -> dict:
         state = read_state()
     except Exception as e:
         # Unreachable: say nothing about the device rather than guess at it.
-        return {"error": f"cannot reach rpg-server: {e}"}
+        return {"error": plain(f"cannot reach rpg-server: {e}")}
 
     view = survey(state, stage_id, device_id)
     if view is None:
         return {
-            "error": f'unknown device "{device_id}" in "{stage_id}"',
+            "error": plain(f'unknown device "{device_id}" in "{stage_id}"'),
             "attempted": desired,
         }
 
@@ -207,7 +221,7 @@ def observe(arg: dict) -> dict:
     return {
         **view,
         "attempted": desired,
-        "error": error,
+        "error": plain(error),
         "summary": summary,
     }
 
