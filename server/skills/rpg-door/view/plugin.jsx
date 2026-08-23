@@ -25,11 +25,11 @@ function ConditionRow({ y, art, name, met, children }) {
   return React.createElement('g', { transform: `translate(0, ${y})` },
     children,
     React.createElement('text', {
-      x: COL_X + 62, y: 12, fontSize: 9, fontFamily: P.mono,
+      x: COL_X + 40, y: 14, fontSize: 18, fontFamily: P.mono,
       fill: met ? P.text : P.textDim,
     }, name),
     React.createElement('text', {
-      x: MARK_X, y: 12, fontSize: 11, fontFamily: P.mono, textAnchor: 'end',
+      x: MARK_X, y: 15, fontSize: 22, fontFamily: P.mono, textAnchor: 'end',
       fill: met ? P.ok : P.bad, fontWeight: 'bold',
     }, met ? '✓' : '✗'),
   );
@@ -72,14 +72,14 @@ function RpgDoorSection({ want }) {
   const rows = [];
   if (key) {
     rows.push({ met: keyHeld, name: key.replace(/^key_/, ''), node: (y) =>
-      React.createElement('g', { key: 'key', transform: `translate(${COL_X}, ${y + 2}) scale(0.72)` },
+      React.createElement('g', { key: 'key', transform: `translate(${COL_X}, ${y + 4}) scale(0.5)` },
         React.createElement(Key, { status: keyStatus }),
       ),
     });
   }
   if (gate) {
     rows.push({ met: gate.met, name: gate.id, node: (y) =>
-      React.createElement('g', { key: 'gate', transform: `translate(${COL_X - 4}, ${y - 8}) scale(0.42)` },
+      React.createElement('g', { key: 'gate', transform: `translate(${COL_X - 4}, ${y - 4}) scale(0.3)` },
         gate.art === 'alarm'
           ? React.createElement(Alarm, { status: gate.met ? 'silent' : 'ringing' })
           : React.createElement(Generator, { status: gate.met ? 'running' : 'stopped' }),
@@ -98,10 +98,10 @@ function RpgDoorSection({ want }) {
       style: { background: P.bgHeader, borderBottom: `1px solid ${P.border}` },
     },
       React.createElement('span', {
-        style: { fontFamily: P.mono, fontSize: 11, color: statusColor },
+        style: { fontFamily: P.mono, fontSize: 22, color: statusColor },
       }, statusText),
       React.createElement('span', {
-        style: { marginLeft: 'auto', fontFamily: P.mono, fontSize: 10, color: P.textFaint },
+        style: { marginLeft: 'auto', fontFamily: P.mono, fontSize: 20, color: P.textFaint },
       }, [stageId, doorId].filter(Boolean).join(' · ')),
     ),
     content: React.createElement('div', {
@@ -116,14 +116,14 @@ function RpgDoorSection({ want }) {
         // The door, with the rooms it joins named above and below it.
         React.createElement('text', {
           x: DOOR_X + DOOR_W / 2, y: 8,
-          textAnchor: 'middle', fontSize: 7, fontFamily: P.mono, fill: P.textFaint,
+          textAnchor: 'middle', fontSize: 14, fontFamily: P.mono, fill: P.textFaint,
         }, from),
         React.createElement('g', { transform: `translate(${DOOR_X}, ${DOOR_Y})` },
           React.createElement(Door, { open: isOpen, locked, width: DOOR_W, height: DOOR_H }),
         ),
         React.createElement('text', {
           x: DOOR_X + DOOR_W / 2, y: VB_H - 2,
-          textAnchor: 'middle', fontSize: 7, fontFamily: P.mono, fill: P.textFaint,
+          textAnchor: 'middle', fontSize: 14, fontFamily: P.mono, fill: P.textFaint,
         }, to),
 
         // What the lock is waiting on.
@@ -134,12 +134,12 @@ function RpgDoorSection({ want }) {
           }, r.node(0));
         }),
         rows.length === 0 && React.createElement('text', {
-          x: COL_X, y: VB_H / 2, fontSize: 9, fontFamily: P.mono, fill: P.muted,
+          x: COL_X, y: VB_H / 2, fontSize: 18, fontFamily: P.mono, fill: P.muted,
         }, isOpen ? 'nothing in the way' : 'no key, no device'),
       ),
     ),
     bottom: summary && React.createElement('div', {
-      className: 'px-3 py-1 text-[10px] leading-snug truncate',
+      className: 'px-3 py-1 text-[20px] leading-snug truncate',
       style: { fontFamily: P.mono, color: P.textDim, borderTop: `1px solid ${P.borderSoft}` },
     }, summary),
   });

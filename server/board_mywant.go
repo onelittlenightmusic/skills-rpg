@@ -164,6 +164,21 @@ func subtypeMatches(subtype string, t mywantThing) bool {
 		strings.EqualFold(t.Catalog, subtype+"s")
 }
 
+// Kinds is every subtype the city has a value filed under, in the order mywant
+// reports them and without repeats.
+func (b *mywantBoard) Kinds() []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, t := range b.things() {
+		if t.Subtype == "" || seen[t.Subtype] {
+			continue
+		}
+		seen[t.Subtype] = true
+		out = append(out, t.Subtype)
+	}
+	return out
+}
+
 // CountNamed counts what the city holds under this subtype. An empty value is
 // not "a value that happens to be blank" — it is "any", which is what a stage
 // asks for when the point is that the player typed something, not what.
@@ -187,6 +202,18 @@ func (b *mywantBoard) CountNamed(subtype, value string) int {
 // removing the references, so a tile that is only drawn because a want happens
 // to name it is exactly the tile they can take away. Only the label counts.
 func (b *mywantBoard) Pinned(subtype, value string) bool {
+	// An empty value means "any", the same way it does for CountNamed. A stage
+	// that does not care which name the player chose still has to be able to
+	// ask whether they pinned it — and find() matches on the value, so without
+	// this the question could only be asked about a name decided in advance.
+	if value == "" {
+		for _, t := range b.things() {
+			if subtypeMatches(subtype, t) && t.Labels[thingPinLabel] == "true" {
+				return true
+			}
+		}
+		return false
+	}
 	t, ok := b.find(subtype, value)
 	if !ok {
 		return false

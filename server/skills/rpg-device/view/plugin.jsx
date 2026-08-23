@@ -87,7 +87,7 @@ function DeviceSection({ want, isFocused, isExpanded }) {
   // answered by the door's own locked/open state.
   const DOOR_W = 26, DOOR_H = 47, DOOR_GAP = 10;
   const doorStrip = gates.length > 0 && React.createElement('svg', {
-    width: gates.length * (DOOR_W + DOOR_GAP), height: DOOR_H + 13,
+    width: gates.length * (DOOR_W + DOOR_GAP), height: DOOR_H + 24,
     style: { display: 'block', overflow: 'visible', flexShrink: 0 },
   },
     ...gates.map((g, i) => React.createElement('g', {
@@ -95,8 +95,8 @@ function DeviceSection({ want, isFocused, isExpanded }) {
     },
       React.createElement(Door, { open: g.open, locked: g.locked, width: DOOR_W, height: DOOR_H }),
       React.createElement('text', {
-        x: DOOR_W / 2, y: DOOR_H + 10,
-        textAnchor: 'middle', fontSize: 7, fontFamily: P.mono,
+        x: DOOR_W / 2, y: DOOR_H + 18,
+        textAnchor: 'middle', fontSize: 14, fontFamily: P.mono,
         fill: g.open ? P.ok : g.locked ? P.bad : P.textFaint,
       }, g.id.replace(/_/g, ' ')),
     )),
@@ -123,10 +123,10 @@ function DeviceSection({ want, isFocused, isExpanded }) {
       style: { background: P.bgHeader, borderBottom: `1px solid ${P.border}` },
     },
       React.createElement('span', {
-        style: { fontFamily: P.mono, fontSize: 11, color: statusColor },
+        style: { fontFamily: P.mono, fontSize: 22, color: statusColor },
       }, statusText),
       React.createElement('span', {
-        style: { marginLeft: 'auto', fontFamily: P.mono, fontSize: 10, color: P.textFaint },
+        style: { marginLeft: 'auto', fontFamily: P.mono, fontSize: 20, color: P.textFaint },
       }, stageId + (stageTitle ? ` · ${stageTitle}` : '')),
     ),
     content: React.createElement('div', {
@@ -154,7 +154,7 @@ function DeviceSection({ want, isFocused, isExpanded }) {
       checks.length > 0 && React.createElement('div', {
         style: {
           display: 'flex', flexDirection: 'column', gap: 3, flexShrink: 0,
-          fontFamily: P.mono, fontSize: 8, lineHeight: 1.3,
+          fontFamily: P.mono, fontSize: 16, lineHeight: 1.35,
         },
       },
         ...checks.map((c, i) => React.createElement('div', {
@@ -164,7 +164,7 @@ function DeviceSection({ want, isFocused, isExpanded }) {
       doorStrip,
     ),
     bottom: (held || error || needText) && React.createElement('div', {
-      className: 'px-3 py-1 text-[10px] leading-snug',
+      className: 'px-3 py-1 text-[20px] leading-snug',
       style: {
         fontFamily: P.mono,
         color: error ? P.bad : needText ? P.bad : P.warnDim,

@@ -189,7 +189,7 @@ type Device struct {
 	ReadsConn *ConnCond `yaml:"reads_connection,omitempty" json:"reads_connection,omitempty"`
 	// NeedHint is the stage's own sentence about HOW, appended to the generated
 	// statement of what is outstanding. The condition knows the city is missing
-	// a level; only the stage knows there is a sluice over there to type it into.
+	// a wish; only the stage knows there is a memo over there to write it on.
 	NeedHint string `yaml:"need_hint,omitempty" json:"need_hint,omitempty"`
 
 	// last is the answer the reconcile pass got from the city, and what every

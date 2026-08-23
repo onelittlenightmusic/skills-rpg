@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 	"testing"
 )
@@ -9,7 +10,7 @@ import (
 // A board that remembers, so a stage can be played through without a mywant
 // running. Naming and pinning are the two states the fortress turns on, and
 // keeping them apart here is the point of the fake: a value can be named and
-// not pinned, which is exactly the position fortress3 puts the player in.
+// not pinned, which is exactly the position fortress2 puts the player in.
 type fakeBoard struct {
 	named  map[string]bool
 	pinned map[string]bool
@@ -50,6 +51,19 @@ func (b *fakeBoard) CountNamed(s, v string) int {
 	}
 	return 0
 }
+func (b *fakeBoard) Kinds() []string {
+	seen := map[string]bool{}
+	var out []string
+	for k := range b.named {
+		if sub, _, ok := strings.Cut(k, "\x00"); ok && !seen[sub] {
+			seen[sub] = true
+			out = append(out, sub)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
 func (b *fakeBoard) Pinned(s, v string) bool   { return b.pinned[fbKey(s, v)] }
 func (b *fakeBoard) UsedBy(s, v string) int    { return b.used[fbKey(s, v)] }
 func (b *fakeBoard) GroupMembers(n string) int { return b.groups[n] }
@@ -85,7 +99,7 @@ func (b *fakeBoard) Pin(s, v string) error {
 	return nil
 }
 
-// unnames is the redaction crew's move, for the test that fortress3's door is
+// unnames is the redaction crew's move, for the test that fortress2's door is
 // not satisfied by a name that was only ever borrowed.
 func (b *fakeBoard) unpin(s, v string) { delete(b.pinned, fbKey(s, v)) }
 
@@ -128,7 +142,7 @@ func stateFor(st *Stage) *GameState {
 
 // The condition reads the value off the item, so a stage does not have to write
 // fortress2: naming is the whole move. The door opens on the name existing —
-// fortress3: naming is NOT enough. This is the distinction the whole stage is
+// fortress2: naming is NOT enough. This is the distinction the whole stage is
 // built on — a name that is only referred to can be taken away, so the door
 // Pinning something the city has not been told about names it on the way.
 // Taking the pin away shuts the door again — which is what a redaction crew

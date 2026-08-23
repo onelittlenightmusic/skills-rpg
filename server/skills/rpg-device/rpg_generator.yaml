@@ -63,6 +63,10 @@ wantType:
     # no change here.
     - { name: checks, description: "{label, ok} for each part of the condition", type: array, label: current, persistent: true, initialValue: [], fetchFrom: mrs_raw_output, onFetchData: "checks" }
     - { name: need,   description: what the player has to do for this to run, type: string, label: current, persistent: true, initialValue: "", fetchFrom: mrs_raw_output, onFetchData: "need" }
+    # One sentence, shown over the tile on the canvas when it changes. See
+    # useTileSpeech in WantCanvas: any want can speak this way, and this is the
+    # first one that does.
+    - { name: say,    description: a word over the tile, at the moment it changes, type: string, label: current, persistent: true, initialValue: "", fetchFrom: mrs_raw_output, onFetchData: "say" }
     - { name: label,       description: device label from the server, type: string, label: current, persistent: true, initialValue: "", fetchFrom: mrs_raw_output, onFetchData: "label" }
     - { name: blocked_by,  description: device holding this one shut, type: string, label: current, persistent: true, initialValue: "", fetchFrom: mrs_raw_output, onFetchData: "blocked_by" }
     - { name: blocked,     description: whether that blocking device is currently on, type: bool, label: current, persistent: true, initialValue: false, fetchFrom: mrs_raw_output, onFetchData: "blocked" }

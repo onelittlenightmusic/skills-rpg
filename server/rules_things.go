@@ -22,6 +22,11 @@ type board interface {
 	// value counts them all, which is how a stage asks for "any level" without
 	// dictating which.
 	CountNamed(subtype, value string) int
+	// Kinds lists the subtypes the city holds anything under, so a reader
+	// waiting on a kind can say which kinds are there instead of only that its
+	// own is not. "The registry holds no level" is true and unhelpful to
+	// somebody who has just added a city and is watching nothing happen.
+	Kinds() []string
 	// Pinned reports whether a value is standing on the canvas by the user's own
 	// decision, rather than merely being drawn because something refers to it.
 	// The distinction is the subject of fortress2 and is not a detail.
@@ -55,6 +60,7 @@ type board interface {
 type emptyBoard struct{}
 
 func (emptyBoard) CountNamed(string, string) int         { return 0 }
+func (emptyBoard) Kinds() []string                       { return nil }
 func (emptyBoard) Pinned(string, string) bool            { return false }
 func (emptyBoard) UsedBy(string, string) int             { return 0 }
 func (emptyBoard) GroupMembers(string) int               { return 0 }

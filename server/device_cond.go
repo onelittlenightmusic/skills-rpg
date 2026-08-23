@@ -108,12 +108,32 @@ func (c *ThingCond) need() string {
 	}
 	if !c.named() {
 		if c.Value == "" {
+			// Name what the city DOES hold, when it holds something. A player
+			// who has added a value and is watching nothing happen is almost
+			// never short of a value — they are short of one of this kind, and
+			// "the registry holds no level" does not say so while a city of
+			// theirs sits in it. Kinds are the subject of a later stage, and a
+			// reader that only ever states its own is a reader that requires
+			// that stage to have been played first.
+			if other, plural := otherKinds(c.Subtype); other != "" {
+				not := "which is not one"
+				if plural {
+					not = "which are not"
+				}
+				return fmt.Sprintf("The registry holds no %s — it holds %s, %s. Give the city a %s; any value will do.",
+					c.Subtype, other, not, c.Subtype)
+			}
 			return fmt.Sprintf("The registry holds no %s. Give the city one — any value will do.", c.Subtype)
 		}
 		return fmt.Sprintf("No %s called %q in the registry. Add one.", c.Subtype, c.Value)
 	}
 	if c.Pinned {
-		return fmt.Sprintf("%s is in the registry but not pinned. Pin it, so it stands on the board on its own account.", c.Value)
+		what := c.Value
+		if what == "" {
+			// The stage did not care which one; neither should the sentence.
+			what = "The " + c.Subtype + " you added"
+		}
+		return fmt.Sprintf("%s is in the registry but not pinned. Pin it, so it stands on the board on its own account.", what)
 	}
 	return ""
 }
@@ -517,6 +537,37 @@ func (d *Device) IsOn() bool { return d.current().on }
 // The stage's own NeedHint follows it, for the concrete how-to that only the
 // stage knows.
 func (d *Device) Need() string { return d.current().need }
+
+// otherKinds lists what the city holds that is not the kind being asked for,
+// as a phrase to drop into a sentence. Two at most: the point is "you have the
+// wrong sort of thing", and reciting a whole catalogue makes that harder to see,
+// not easier.
+func otherKinds(want string) (string, bool) {
+	var out []string
+	for _, k := range currentBoard.Kinds() {
+		if strings.EqualFold(k, want) || strings.EqualFold(k, want+"s") {
+			continue
+		}
+		// mywant files some kinds under a plural of their own ("models"), and
+		// "a models" reads as a typo rather than as a kind.
+		if strings.HasSuffix(k, "s") {
+			out = append(out, k)
+		} else {
+			out = append(out, "a "+k)
+		}
+		if len(out) == 2 {
+			break
+		}
+	}
+	switch len(out) {
+	case 0:
+		return "", false
+	case 1:
+		return out[0], false
+	default:
+		return out[0] + " and " + out[1], true
+	}
+}
 
 // Checks lists the parts of the condition, each answered on its own.
 func (d *Device) Checks() []Check { return d.current().checks }

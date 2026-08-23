@@ -42,6 +42,25 @@ func mywantPost(base, path string, payload any) ([]byte, error) {
 	return body, nil
 }
 
+func mywantPut(base, path string, payload any) ([]byte, error) {
+	b, _ := json.Marshal(payload)
+	req, err := http.NewRequest(http.MethodPut, base+path, bytes.NewReader(b))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := mywantHTTP.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode >= 300 {
+		return nil, fmt.Errorf("PUT %s: %d %s", path, resp.StatusCode, body)
+	}
+	return body, nil
+}
+
 func mywantDelete(base, path string, payload any) error {
 	b, _ := json.Marshal(payload)
 	req, _ := http.NewRequest(http.MethodDelete, base+path, bytes.NewReader(b))
@@ -175,6 +194,48 @@ func createMywantWant(mywantURL string, w MywantSetupWant, nameToID map[string]s
 	return resp.WantIDs[0], nil
 }
 
+// resetMywantWant puts one prop back to the state its stage declares.
+//
+// Addressed by the id the board gave it — cmd/stage-to-world names every
+// fixture want-<stage>-<name> precisely so both halves can find the same object
+// without either having to look the other's ids up. A prop the board does not
+// hold is reported and skipped rather than created: a stage asking for scenery
+// the board has never heard of means the two are out of step, and quietly
+// conjuring it is how they drifted apart in the first place.
+func resetMywantWant(mywantURL, stageID string, w MywantSetupWant) error {
+	if len(w.Params) == 0 {
+		return nil
+	}
+	id := "want-" + stageID + "-" + w.Name
+	body, err := mywantGet(mywantURL, "/api/v1/wants/"+id)
+	if err != nil {
+		return fmt.Errorf("reset %q: not on the board — rebuild the world (make world-<name>): %w", w.Name, err)
+	}
+	// Read, amend, put back: the update is a whole-want PUT, and sending only
+	// the params would drop everything the board put in metadata.
+	var current map[string]any
+	if err := json.Unmarshal(body, &current); err != nil {
+		return fmt.Errorf("reset %q: %w", w.Name, err)
+	}
+	spec, _ := current["spec"].(map[string]any)
+	if spec == nil {
+		spec = map[string]any{}
+		current["spec"] = spec
+	}
+	params, _ := spec["params"].(map[string]any)
+	if params == nil {
+		params = map[string]any{}
+		spec["params"] = params
+	}
+	for k, v := range w.Params {
+		params[k] = v
+	}
+	if _, err := mywantPut(mywantURL, "/api/v1/wants/"+id, current); err != nil {
+		return fmt.Errorf("reset %q: %w", w.Name, err)
+	}
+	return nil
+}
+
 // ── initMywantStage ───────────────────────────────────────────────────────────
 
 // initMywantStage is called asynchronously after a stage jump.
@@ -185,34 +246,28 @@ func (s *Server) initMywantStage(stageID string, stage *Stage) {
 	base := s.cfg.MywantURL
 	log.Printf("[MYWANT-SETUP] initialising mywant for stage %s", stageID)
 
-	// 1. Cleanup old wants + reset mywant's achievement watcher cache
-	if len(setup.CleanupLabel) > 0 {
-		if err := cleanupMywantWants(base, setup.CleanupLabel); err != nil {
-			log.Printf("[MYWANT-SETUP] cleanup error: %v", err)
-		}
-	}
-	// Clear the achievement watcher's status-transition cache so new want IDs
-	// start fresh and the immediate "achieved" on creation is recorded as baseline.
+	// Clear the achievement watcher's status-transition cache so the state a
+	// reset leaves behind is recorded as the baseline rather than read as a
+	// transition somebody caused.
 	if err := mywantDelete(base, "/api/v1/lifecycle-webhooks/achievement-cache", nil); err != nil {
 		log.Printf("[MYWANT-SETUP] achievement cache reset error: %v", err)
 	}
 
-	// small delay to let deletes propagate
-	time.Sleep(500 * time.Millisecond)
-
-	// 2. Create wants in declaration order; track name→ID for owner resolution.
-	// A short sleep after each creation lets mywant's storage commit before the
-	// next want tries to reference it as an owner.
-	nameToID := make(map[string]string)
+	// 1. Put the stage's props back to what it says they are.
+	//
+	// They are not created here any more. Scenery is laid out with the walls
+	// and the doors, by cmd/stage-to-world, and so it is on the board from the
+	// start wherever the character happens to be — see fixtureWants for why
+	// existence had to stop depending on that. What is left for entry is the
+	// half that genuinely belongs to it: a stage poses its question by having a
+	// pump stopped or one stack reading wrong, and playing it a second time
+	// should ask again rather than find it already answered.
 	for _, w := range setup.Wants {
-		id, err := createMywantWant(base, w, nameToID)
-		if err != nil {
+		if err := resetMywantWant(base, stageID, w); err != nil {
 			log.Printf("[MYWANT-SETUP] %v", err)
 			continue
 		}
-		nameToID[w.Name] = id
-		log.Printf("[MYWANT-SETUP] created %q (%s)", w.Name, id)
-		time.Sleep(300 * time.Millisecond)
+		log.Printf("[MYWANT-SETUP] reset %q", w.Name)
 	}
 
 	// 3. Register lifecycle webhook (RPG server's own hook endpoint)
