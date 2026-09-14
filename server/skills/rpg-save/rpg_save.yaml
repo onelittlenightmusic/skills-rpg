@@ -22,7 +22,12 @@ wantType:
     - { name: skill_json_arg,       description: JSON arg, type: string, label: current, persistent: false, initialValue: "" }
     - { name: slot,                 description: slot (mirror), type: string, label: current, persistent: false, initialValue: "" }
     - { name: name,                 description: name (mirror), type: string, label: current, persistent: false, initialValue: "" }
-    - { name: error,                description: error, type: string, label: current, persistent: true, initialValue: "" }
+    # `error` is what finalizeWhen.failed reads, so it must NOT outlive a restart:
+    # a persistent value re-fails the want in the same second it comes back, and
+    # the failure becomes one it can never be restarted out of. A 504 froze a
+    # smartgolf check for eight days exactly this way. The engine warns about the
+    # shape at load time now (finalizeGateWarnings).
+    - { name: error,                description: error, type: string, label: current, persistent: false, initialValue: "" }
     - { name: summary,              description: summary, type: string, label: current, persistent: true, initialValue: "" }
     - { name: achieving_percentage, description: 0-100, type: int, label: current, persistent: false, initialValue: 0 }
 
