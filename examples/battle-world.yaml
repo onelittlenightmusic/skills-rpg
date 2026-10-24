@@ -1,0 +1,249 @@
+# 砦の守り — a battle world for mywant (room_defense).
+#
+# A keep of walls with a gate in its bottom wall. Inside: four notes to
+# defend (帳簿, 地図, 麦の種, 手紙), two turrets (西の砲台 nearest, range 3;
+# 東の砲台 guard, range 4), a freeze tower that holds enemies still
+# (足止めの塔, range 5), and a heal (癒しの泉) — connect it to the turrets
+# with the 接続 skill and it mends them, its amount shared. Outside the gate:
+#   砦の守り  stand on it to begin — ten enemies come in at the gate, the
+#            first nine half-size, the last a boss (30 hp, 3/s)
+#   やり直し  stand on it to put the keep back as it was
+# A want worn to nothing is suspended (resume it, or stand on やり直し).
+# Fight with the 攻撃 skill (5): hold Y, point with the stick or the arrows,
+# let go to lock on.
+#
+# This is a mywant world snapshot (~/.mywant/worlds/<name>.yaml): a list of
+# wants. Install it with ./battle-world.sh, then open it from the GUI's
+# world list (opening a world puts away the wants on the board — they are
+# saved as the world you leave).
+- metadata:
+    id: keep-top-a
+    name: keep-top-a
+    type: wall
+    labels:
+      mywant.io/canvas-x: '0'
+      mywant.io/canvas-y: '0'
+      mywant.io/canvas-length: '7'
+      mywant.io/canvas-rotation: '0'
+  spec:
+    params: {}
+- metadata:
+    id: keep-top-b
+    name: keep-top-b
+    type: wall
+    labels:
+      mywant.io/canvas-x: '7'
+      mywant.io/canvas-y: '0'
+      mywant.io/canvas-length: '7'
+      mywant.io/canvas-rotation: '0'
+  spec:
+    params: {}
+- metadata:
+    id: keep-left-a
+    name: keep-left-a
+    type: wall
+    labels:
+      mywant.io/canvas-x: '0'
+      mywant.io/canvas-y: '1'
+      mywant.io/canvas-length: '4'
+      mywant.io/canvas-rotation: '90'
+  spec:
+    params: {}
+- metadata:
+    id: keep-left-b
+    name: keep-left-b
+    type: wall
+    labels:
+      mywant.io/canvas-x: '0'
+      mywant.io/canvas-y: '5'
+      mywant.io/canvas-length: '4'
+      mywant.io/canvas-rotation: '90'
+  spec:
+    params: {}
+- metadata:
+    id: keep-right-a
+    name: keep-right-a
+    type: wall
+    labels:
+      mywant.io/canvas-x: '13'
+      mywant.io/canvas-y: '1'
+      mywant.io/canvas-length: '4'
+      mywant.io/canvas-rotation: '90'
+  spec:
+    params: {}
+- metadata:
+    id: keep-right-b
+    name: keep-right-b
+    type: wall
+    labels:
+      mywant.io/canvas-x: '13'
+      mywant.io/canvas-y: '5'
+      mywant.io/canvas-length: '4'
+      mywant.io/canvas-rotation: '90'
+  spec:
+    params: {}
+- metadata:
+    id: keep-bottom-a
+    name: keep-bottom-a
+    type: wall
+    labels:
+      mywant.io/canvas-x: '0'
+      mywant.io/canvas-y: '9'
+      mywant.io/canvas-length: '6'
+      mywant.io/canvas-rotation: '0'
+  spec:
+    params: {}
+- metadata:
+    id: keep-bottom-b
+    name: keep-bottom-b
+    type: wall
+    labels:
+      mywant.io/canvas-x: '8'
+      mywant.io/canvas-y: '9'
+      mywant.io/canvas-length: '6'
+      mywant.io/canvas-rotation: '0'
+  spec:
+    params: {}
+- metadata:
+    id: keep-ledger
+    name: 帳簿
+    type: note
+    labels:
+      mywant.io/canvas-x: '2'
+      mywant.io/canvas-y: '2'
+      form-type: button
+      form-style: book
+      type-icon: StickyNote
+      user-control: 'true'
+      game: battle
+  spec:
+    params:
+      content: 王国の税の帳簿。これを失えば、誰が何を納めたか分からなくなる。
+- metadata:
+    id: keep-map
+    name: 地図
+    type: note
+    labels:
+      mywant.io/canvas-x: '11'
+      mywant.io/canvas-y: '2'
+      form-type: button
+      form-style: book
+      type-icon: StickyNote
+      user-control: 'true'
+      game: battle
+  spec:
+    params:
+      content: 城下の地図。道も井戸もすべてここに描いてある。
+- metadata:
+    id: keep-seed
+    name: 麦の種
+    type: note
+    labels:
+      mywant.io/canvas-x: '2'
+      mywant.io/canvas-y: '7'
+      form-type: button
+      form-style: book
+      type-icon: StickyNote
+      user-control: 'true'
+      game: battle
+  spec:
+    params:
+      content: 来年まく麦の種。冬を越すにはこれしかない。
+- metadata:
+    id: keep-letter
+    name: 手紙
+    type: note
+    labels:
+      mywant.io/canvas-x: '11'
+      mywant.io/canvas-y: '7'
+      form-type: button
+      form-style: book
+      type-icon: StickyNote
+      user-control: 'true'
+      game: battle
+  spec:
+    params:
+      content: 遠い友からの手紙。まだ返事を書いていない。
+- metadata:
+    id: keep-turret-west
+    name: 西の砲台
+    type: turret
+    labels:
+      mywant.io/canvas-x: '4'
+      mywant.io/canvas-y: '5'
+  spec:
+    params:
+      range: 3
+      damage: 1
+      interval: 1.5
+      strategy: nearest
+- metadata:
+    id: keep-turret-east
+    name: 東の砲台
+    type: turret
+    labels:
+      mywant.io/canvas-x: '9'
+      mywant.io/canvas-y: '5'
+  spec:
+    params:
+      range: 4
+      damage: 1
+      interval: 1.5
+      strategy: guard
+- metadata:
+    id: keep-heal
+    name: 癒しの泉
+    type: heal
+    labels:
+      mywant.io/canvas-x: '6'
+      mywant.io/canvas-y: '4'
+  spec:
+    params:
+      range: 3
+      amount: 2
+- metadata:
+    id: keep-defense
+    name: 砦の守り
+    type: room_defense
+    labels:
+      mywant.io/canvas-x: '3'
+      mywant.io/canvas-y: '11'
+  spec:
+    params:
+      room_x: 1
+      room_y: 1
+      room_w: 12
+      room_h: 8
+      spawn_x: 6
+      spawn_y: 9
+      enemies: 10
+      spawn_every: 4
+      enemy_hp: 6
+      enemy_damage: 1
+      enemy_speed: 0.5
+      target_hp: 10
+      boss: true
+      boss_hp: 30
+      boss_damage: 3
+- metadata:
+    id: keep-reset
+    name: やり直し
+    type: battle_reset
+    labels:
+      mywant.io/canvas-x: '1'
+      mywant.io/canvas-y: '11'
+  spec:
+    params:
+      battle: 砦の守り
+- metadata:
+    id: keep-freeze
+    name: 足止めの塔
+    type: freeze
+    labels:
+      mywant.io/canvas-x: '5'
+      mywant.io/canvas-y: '7'
+  spec:
+    params:
+      range: 5
+      interval: 3
+      duration: 2.5
