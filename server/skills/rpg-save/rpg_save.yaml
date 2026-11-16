@@ -7,6 +7,7 @@ wantType:
     category: rpg
     pattern: independent
     labels:
+      aliases: "save,セーブ"
       child-role: doer
       category-icon: "Swords"
       category-bg-light: "linear-gradient(160deg, #fca5a5 0%, #fde8d8 100%)"

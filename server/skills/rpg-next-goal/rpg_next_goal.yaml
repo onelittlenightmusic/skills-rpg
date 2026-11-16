@@ -7,6 +7,7 @@ wantType:
     category: rpg
     pattern: independent
     labels:
+      aliases: "next,次の目標"
       child-role: monitor
       category-icon: "Swords"
       category-bg-light: "linear-gradient(160deg, #fca5a5 0%, #fde8d8 100%)"

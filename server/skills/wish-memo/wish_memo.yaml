@@ -29,6 +29,7 @@ wantType:
     category: rpg
     pattern: independent
     labels:
+      aliases: "wish,願い"
       user-control: "true"
       type-icon: "BookHeart"
       # Drawn by the same book surface a note uses — a cover that swings open

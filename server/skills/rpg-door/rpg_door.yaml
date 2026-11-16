@@ -19,6 +19,7 @@ wantType:
     category: game
     pattern: independent
     labels:
+      aliases: "door,ドア"
       # bundled の door と同じく、壁の一部として立つ。form-type を壁と共有すると
       # キャンバスがドアの両脇の隙間をレンガで埋め、壁の奥行きが戸口を貫いて
       # 続く ── ドアの周りだけ壁が途切れて穴が空いたようには見えなくなる。

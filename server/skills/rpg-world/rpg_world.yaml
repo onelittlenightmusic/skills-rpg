@@ -18,6 +18,7 @@ wantType:
     category: rpg
     pattern: independent
     labels:
+      aliases: "rpg,RPGワールド"
       child-role: doer
       type-icon: "Map"
       type-tone-color: "#7c3aed"

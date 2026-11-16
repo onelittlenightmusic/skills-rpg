@@ -9,6 +9,7 @@ wantType:
     category: rpg
     pattern: independent
     labels:
+      aliases: "switch,スイッチ"
       user-control: "true"
       child-role: doer
       category-icon: "Swords"

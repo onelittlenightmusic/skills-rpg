@@ -19,6 +19,7 @@ wantType:
     category: rpg
     pattern: independent
     labels:
+      aliases: "alarm,アラーム"
       user-control: "true"
       # The tile is a two-lamp status panel: green over red, lit by "on".
       form-style: lamp
