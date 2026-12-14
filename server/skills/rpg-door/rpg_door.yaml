@@ -32,6 +32,11 @@ wantType:
       # 17 doors would bury the dashboard list. The card is reached by selecting
       # the tile on the canvas.
       list-visible: "false"
+  # What it says when someone stands on it (see want-type-spec: voice).
+  voice:
+    locale: en
+    lines:
+      - I show whether this door is locked
 
   finalResultField: summary
 

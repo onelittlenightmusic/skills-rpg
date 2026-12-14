@@ -12,6 +12,11 @@ wantType:
       category-icon: "Swords"
       category-bg-light: "linear-gradient(160deg, #fca5a5 0%, #fde8d8 100%)"
       category-bg-dark: "linear-gradient(160deg, #b91c1c 0%, #7f1d1d 100%)"
+  # What it says when someone stands on it (see want-type-spec: voice).
+  voice:
+    locale: en
+    lines:
+      - I tell you what to do next
 
   finalResultField: text
 
